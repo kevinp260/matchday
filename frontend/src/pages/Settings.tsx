@@ -1,0 +1,226 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useParams } from 'react-router-dom'
+import { getMe, updateMe } from '../api/me'
+import { getPositions, updateMembership, type Availability, type PreferredFoot } from '../api/teams'
+import { useMyMembership } from '../hooks/useMyMembership'
+import Select from '../components/Select'
+import DateInput from '../components/DateInput'
+
+const FOOT_OPTIONS: PreferredFoot[] = ['left', 'right', 'both']
+const AVAILABILITY_OPTIONS: Availability[] = ['available', 'injured', 'unavailable']
+const AVAILABILITY_SELECT_OPTIONS = AVAILABILITY_OPTIONS.map((a) => ({
+  value: a,
+  label: a[0].toUpperCase() + a.slice(1),
+}))
+
+export default function Settings() {
+  const { id } = useParams<{ id: string }>()
+  const teamId = id as string
+  const queryClient = useQueryClient()
+  const meQuery = useQuery({ queryKey: ['me'], queryFn: getMe })
+  const { membership, membersQuery, isCoachOrAdmin } = useMyMembership(teamId)
+  const positionsQuery = useQuery({ queryKey: ['positions'], queryFn: getPositions })
+
+  // Local edits override the fetched value until saved; before any edit,
+  // each input just reflects whatever the API returned.
+  const [nameOverride, setNameOverride] = useState<string>()
+  const [footOverride, setFootOverride] = useState<PreferredFoot>()
+  const name = nameOverride ?? meQuery.data?.name ?? ''
+  const foot = footOverride ?? meQuery.data?.preferred_foot ?? ''
+
+  const [jerseyOverride, setJerseyOverride] = useState<string>()
+  const [codesOverride, setCodesOverride] = useState<string[]>()
+  const [availabilityOverride, setAvailabilityOverride] = useState<Availability>()
+  const [noteOverride, setNoteOverride] = useState<string>()
+  const [availableFromOverride, setAvailableFromOverride] = useState<string>()
+  const [captainOverride, setCaptainOverride] = useState<boolean>()
+
+  const jerseyNumber = jerseyOverride ?? membership?.jersey_number?.toString() ?? ''
+  const codes = codesOverride ?? membership?.positions.map((p) => p.code) ?? []
+  const availability = availabilityOverride ?? membership?.availability ?? 'available'
+  const note = noteOverride ?? membership?.availability_note ?? ''
+  const availableFrom = availableFromOverride ?? membership?.available_from ?? ''
+  const isCaptain = captainOverride ?? membership?.is_captain ?? false
+
+  function toggleCode(code: string) {
+    setCodesOverride(codes.includes(code) ? codes.filter((c) => c !== code) : [...codes, code])
+  }
+
+  const profileMutation = useMutation({
+    mutationFn: () => updateMe({ name, preferred_foot: foot }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
+  })
+
+  const teamDetailsMutation = useMutation({
+    mutationFn: () =>
+      updateMembership(membership!.id, {
+        jersey_number: jerseyNumber ? Number(jerseyNumber) : null,
+        position_codes: codes,
+        availability,
+        availability_note: note,
+        available_from: availableFrom || null,
+        ...(isCoachOrAdmin ? { is_captain: isCaptain } : {}),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['members', teamId] }),
+  })
+
+  return (
+    <div className="settings-content">
+      <div className="inset">
+        <Link className="btn btn-ghost" to="/teams" style={{ marginBottom: 16, display: 'inline-block' }}>
+          ← Your teams
+        </Link>
+        <p className="label">Your name and preferred foot, shown wherever your squad sees you.</p>
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
+        <div className="field">
+          <label className="label" htmlFor="settings-name">
+            Name
+          </label>
+          <input
+            id="settings-name"
+            type="text"
+            value={name}
+            onChange={(e) => setNameOverride(e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <span className="label">Preferred foot</span>
+          <div className="seg">
+            {FOOT_OPTIONS.map((f) => (
+              <span key={f} className={foot === f ? 'on' : ''} onClick={() => setFootOverride(f)}>
+                {f[0].toUpperCase() + f.slice(1)}
+              </span>
+            ))}
+          </div>
+        </div>
+        {profileMutation.isError && <p className="error-text">Couldn't save changes.</p>}
+        {profileMutation.isSuccess && <p className="label">Saved.</p>}
+        <button
+          className="btn btn-primary"
+          type="button"
+          onClick={() => profileMutation.mutate()}
+          disabled={profileMutation.isPending}
+        >
+          {profileMutation.isPending ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+
+      <div className="inset" style={{ marginTop: 24 }}>
+        <h2>Team details</h2>
+        <p className="label">
+          Your jersey number, positions and availability for this team. Switch teams above if
+          you're on more than one.
+        </p>
+      </div>
+
+      {membersQuery.isLoading ? (
+        <p className="inset">Loading…</p>
+      ) : !membership ? (
+        <p className="inset">You're not a member of this team.</p>
+      ) : (
+        <div className="card" style={{ marginTop: 16 }}>
+          <div className="field">
+            <label className="label" htmlFor="settings-jersey">
+              Jersey number
+            </label>
+            <input
+              id="settings-jersey"
+              type="number"
+              min={0}
+              value={jerseyNumber}
+              onChange={(e) => setJerseyOverride(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <span className="label">Positions (first selected is primary)</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {(positionsQuery.data ?? []).map((p) => {
+                const idx = codes.indexOf(p.code)
+                const selected = idx !== -1
+                return (
+                  <span
+                    key={p.code}
+                    className={`pill${selected ? ' sel' : ''}`}
+                    onClick={() => toggleCode(p.code)}
+                  >
+                    {p.name}
+                    {selected && idx === 0 && <span className="tag">MAIN</span>}
+                  </span>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="field">
+            <label className="label" htmlFor="settings-availability">
+              Availability
+            </label>
+            <Select
+              id="settings-availability"
+              label="Availability"
+              value={availability}
+              onChange={(v) => setAvailabilityOverride(v as Availability)}
+              options={AVAILABILITY_SELECT_OPTIONS}
+            />
+          </div>
+
+          <div className="field">
+            <label className="label" htmlFor="settings-note">
+              Note (optional)
+            </label>
+            <input
+              id="settings-note"
+              type="text"
+              placeholder="e.g. back in 2 weeks"
+              value={note}
+              onChange={(e) => setNoteOverride(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label className="label" htmlFor="settings-from">
+              Available from (optional)
+            </label>
+            <DateInput
+              id="settings-from"
+              mode="date"
+              value={availableFrom}
+              onChange={setAvailableFromOverride}
+            />
+          </div>
+
+          {isCoachOrAdmin && (
+            <div className="field">
+              <label className="label">
+                <input
+                  type="checkbox"
+                  checked={isCaptain}
+                  onChange={(e) => setCaptainOverride(e.target.checked)}
+                  style={{ marginRight: 6 }}
+                />
+                Captain
+              </label>
+            </div>
+          )}
+
+          {teamDetailsMutation.isError && (
+            <p className="error-text">Couldn't save team details.</p>
+          )}
+          {teamDetailsMutation.isSuccess && <p className="label">Saved.</p>}
+          <button
+            className="btn btn-primary"
+            type="button"
+            onClick={() => teamDetailsMutation.mutate()}
+            disabled={teamDetailsMutation.isPending}
+          >
+            {teamDetailsMutation.isPending ? 'Saving…' : 'Save'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
