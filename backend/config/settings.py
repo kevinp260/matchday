@@ -88,11 +88,20 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    "default": env.db(
-        "DATABASE_URL", default="postgres://matchday:matchday@localhost:5432/matchday"
-    )
-}
+database_url = env("DATABASE_URL", default="")
+if database_url:
+    default_database = env.db("DATABASE_URL")
+else:
+    default_database = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": env("POSTGRES_DB", default="matchday"),
+        "USER": env("POSTGRES_USER", default="matchday"),
+        "PASSWORD": env("POSTGRES_PASSWORD", default="matchday"),
+        "HOST": env("POSTGRES_HOST", default="localhost"),
+        "PORT": env("POSTGRES_PORT", default="5432"),
+    }
+
+DATABASES = {"default": default_database}
 
 
 # Password validation

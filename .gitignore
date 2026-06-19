@@ -12,6 +12,7 @@ backend/media/
 
 # Env
 .env
+.env.prod
 
 # Node / frontend
 node_modules/
