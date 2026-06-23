@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import Drawer from './Drawer'
 import { ChevronDownIcon } from './NavIcons'
 
@@ -17,6 +17,11 @@ interface SelectProps<T extends string> {
   // read for no benefit -- it only renders once there's an actual list to
   // search through.
   searchThreshold?: number
+  // When set, the trigger renders as a small icon button (e.g. next to a
+  // title that already shows the current value) instead of the default
+  // text+chevron box -- same drawer/option behavior either way.
+  icon?: ReactNode
+  iconLabel?: string
 }
 
 export default function Select<T extends string>({
@@ -26,6 +31,8 @@ export default function Select<T extends string>({
   label,
   id,
   searchThreshold = 8,
+  icon,
+  iconLabel,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -44,15 +51,22 @@ export default function Select<T extends string>({
 
   return (
     <>
-      <button
-        id={id}
-        type="button"
-        className="select-trigger"
-        onClick={() => setOpen(true)}
-      >
-        <span>{selected?.label ?? 'Select…'}</span>
-        <ChevronDownIcon className="select-trigger-chevron" />
-      </button>
+      {icon ? (
+        <button
+          id={id}
+          type="button"
+          className="icon-btn"
+          onClick={() => setOpen(true)}
+          aria-label={iconLabel}
+        >
+          {icon}
+        </button>
+      ) : (
+        <button id={id} type="button" className="select-trigger" onClick={() => setOpen(true)}>
+          <span>{selected?.label ?? 'Select…'}</span>
+          <ChevronDownIcon className="select-trigger-chevron" />
+        </button>
+      )}
 
       <Drawer
         open={open}
