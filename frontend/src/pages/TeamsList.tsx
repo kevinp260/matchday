@@ -25,7 +25,7 @@ export default function TeamsList() {
 
   return (
     <div className="page-shell">
-      <AppHeader title="Your teams" />
+      <AppHeader title="My Teams" />
 
       <div className="card" style={{ margin: '16px 0' }}>
         <form onSubmit={handleSubmit} className="inline-form">
