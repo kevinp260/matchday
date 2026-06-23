@@ -805,7 +805,7 @@ input[type='number'] {
      blocking native scroll for touches on empty grass too, not just on
      tokens. .pitch-token/.pool-chip already carry their own
      touch-action: none independently, which is all dragging needs. */
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 3 / 2.2;
   width: 100%;
 }
 

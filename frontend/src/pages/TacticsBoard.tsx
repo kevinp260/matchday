@@ -59,10 +59,9 @@ function PitchDroppable({ children }: { children: React.ReactNode }) {
     <div ref={setNodeRef} className="pitch">
       <svg className="pitch-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
         <rect x="18" y="2" width="64" height="16" />
-        <rect x="18" y="82" width="64" height="16" />
-        <line x1="0" y1="50" x2="100" y2="50" />
-        <circle cx="50" cy="50" r="14" />
-        <circle className="pitch-spot" cx="50" cy="50" r="0.8" />
+        <line x1="0" y1="100" x2="100" y2="100" />
+        <circle cx="50" cy="100" r="14" />
+        <circle className="pitch-spot" cx="50" cy="100" r="0.8" />
       </svg>
       {children}
     </div>
