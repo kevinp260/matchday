@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface DrawerProps {
   open: boolean
@@ -19,7 +20,12 @@ export default function Drawer({ open, onClose, title, children }: DrawerProps) 
 
   if (!open) return null
 
-  return (
+  // Portaled to the document body -- a Drawer triggered from inside any
+  // positioned/sticky ancestor (e.g. the page header) would otherwise be
+  // trapped in that ancestor's stacking context, where its own z-index only
+  // ranks among siblings there instead of competing globally (this is how
+  // it ended up rendering behind the fixed bottom nav).
+  return createPortal(
     <div className="drawer-backdrop" onClick={onClose}>
       <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
@@ -30,6 +36,7 @@ export default function Drawer({ open, onClose, title, children }: DrawerProps) 
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

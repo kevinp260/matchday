@@ -29,6 +29,10 @@ const GROUP_LABELS: Record<string, string> = {
   unassigned: 'Unassigned',
 }
 
+function inviteUrl(code: string) {
+  return `${window.location.origin}/join/${code}`
+}
+
 function groupRoster(members: Membership[]) {
   const groups = new Map<string, Membership[]>()
   for (const member of members) {
@@ -63,8 +67,17 @@ export default function TeamSquad() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['team', teamId] }),
   })
 
-  async function copyCode(code: string) {
-    await navigator.clipboard.writeText(code)
+  async function shareInviteLink(code: string) {
+    const url = inviteUrl(code)
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: `Join ${teamQuery.data?.name ?? 'the team'}`, url })
+      } catch {
+        // User cancelled the share sheet -- not an error worth surfacing.
+      }
+      return
+    }
+    await navigator.clipboard.writeText(url)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }
@@ -103,8 +116,8 @@ export default function TeamSquad() {
       {isCoachOrAdmin && (
         <Drawer open={inviteOpen} onClose={() => setInviteOpen(false)} title="Invite players">
           <p className="label" style={{ marginTop: -8, marginBottom: 16 }}>
-            Share this code — anyone who enters it joins as a player. Promote them to coach or
-            admin afterward from the roster.
+            Share the link — anyone who opens it can register or log in and joins as a player.
+            Promote them to coach or admin afterward from the roster.
           </p>
 
           {teamQuery.data && (
@@ -129,9 +142,13 @@ export default function TeamSquad() {
                 <button
                   className="btn btn-primary"
                   type="button"
-                  onClick={() => copyCode(teamQuery.data!.join_code)}
+                  onClick={() => shareInviteLink(teamQuery.data!.join_code)}
                 >
-                  {copied ? 'Copied!' : 'Copy code'}
+                  {copied
+                    ? 'Copied!'
+                    : typeof navigator.share === 'function'
+                      ? 'Share invite link'
+                      : 'Copy invite link'}
                 </button>
                 <button
                   className="btn btn-ghost"
@@ -143,7 +160,7 @@ export default function TeamSquad() {
                 </button>
               </div>
               <p className="label" style={{ marginTop: 8 }}>
-                Regenerating replaces the code — the old one stops working immediately.
+                Regenerating replaces the code and link — the old ones stop working immediately.
               </p>
             </>
           )}

@@ -2,7 +2,14 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getTeam, listTeams } from '../api/teams'
-import { HomeIcon, RatingsIcon, ScheduleIcon, SquadIcon, TacticsIcon } from '../components/NavIcons'
+import {
+  ChevronDownIcon,
+  HomeIcon,
+  RatingsIcon,
+  ScheduleIcon,
+  SquadIcon,
+  TacticsIcon,
+} from '../components/NavIcons'
 import Select from '../components/Select'
 
 const NAV_ITEMS: { key: string; to: string; label: string; Icon: (props: { className?: string }) => React.JSX.Element }[] = [
@@ -87,16 +94,25 @@ export default function TeamLayout() {
           <div className="page-header-title">
             <div>
               <h1>{title}</h1>
-              <p className="page-header-subtitle">{subtitle}</p>
+              <div className="page-header-subtitle-row">
+                <p className="page-header-subtitle">{subtitle}</p>
+                {!subtitleOverride && (teamsQuery.data?.length ?? 0) > 1 && (
+                  <Select
+                    label="Switch team"
+                    value={teamId}
+                    onChange={(newTeamId) =>
+                      navigate(buildSwitchPath(location.pathname, teamId, newTeamId))
+                    }
+                    options={(teamsQuery.data ?? []).map((team) => ({
+                      value: team.id,
+                      label: team.name,
+                    }))}
+                    icon={<ChevronDownIcon />}
+                    iconLabel="Switch team"
+                  />
+                )}
+              </div>
             </div>
-            {(teamsQuery.data?.length ?? 0) > 1 && (
-              <Select
-                label="Switch team"
-                value={teamId}
-                onChange={(newTeamId) => navigate(buildSwitchPath(location.pathname, teamId, newTeamId))}
-                options={(teamsQuery.data ?? []).map((team) => ({ value: team.id, label: team.name }))}
-              />
-            )}
           </div>
           <div className="page-header-actions" ref={setHeaderActionsNode} />
         </div>

@@ -62,6 +62,18 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 body {
@@ -280,6 +292,17 @@ input:focus {
 
 .page-header-title h1 {
   margin: 0;
+}
+
+.page-header-subtitle-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.page-header-subtitle-row .icon-btn {
+  width: 22px;
+  height: 22px;
 }
 
 .page-header-subtitle {
@@ -995,6 +1018,7 @@ input[type='number'] {
 .divided-list-item {
   display: flex;
   align-items: center;
+  width: 100%;
   gap: 12px;
   padding: 10px 18px;
   border-bottom: 1px solid var(--line);
