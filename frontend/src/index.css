@@ -530,16 +530,23 @@ input:focus {
   background: var(--card);
   color: var(--ink);
   min-height: 44px;
-  /* flex (not inline-flex) so it's block-level and fills a plain block
-     parent (a .field) the way input/DateInput do -- a flex item still
-     gets blockified by its parent flex container regardless, so standalone
-     uses (e.g. next to a .seg toggle) keep sizing to content as before. */
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   cursor: pointer;
   text-align: left;
+}
+
+/* Unlike a div, a <button> keeps shrink-to-fit width regardless of its own
+   display value -- display:flex alone doesn't make it fill a block parent
+   the way a plain input does. Scoped to .field specifically so it fills
+   the field/column it's in, without touching standalone triggers placed
+   directly in a custom flex row (e.g. the Schedule window filter beside
+   the Upcoming/Past toggle), where width:100% would set an oversized
+   flex-basis and break that row instead. */
+.field .select-trigger {
+  width: 100%;
 }
 
 .select-trigger-chevron {
