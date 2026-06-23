@@ -89,6 +89,10 @@ export function updateMembership(id: string, payload: MembershipUpdate): Promise
   return call(`${BASE}/members/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) })
 }
 
+export function leaveTeam(id: string): Promise<void> {
+  return call(`${BASE}/members/${id}/`, { method: 'DELETE' })
+}
+
 export function getPositions(): Promise<Position[]> {
   return call(`${BASE}/positions/`)
 }

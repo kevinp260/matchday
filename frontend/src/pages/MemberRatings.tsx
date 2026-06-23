@@ -47,7 +47,7 @@ export default function MemberRatings() {
         <PageHeaderSubtitle text={`${teamName} - ${playerName}`} />
         <PageHeaderAction>
           <Link className="btn btn-ghost" to={`/teams/${teamId}/ratings`}>
-            ← Ratings
+            Ratings
           </Link>
         </PageHeaderAction>
         <p className="inset error-text">You don't have access to this player's ratings.</p>
@@ -62,7 +62,7 @@ export default function MemberRatings() {
       <PageHeaderSubtitle text={`${teamName} - ${playerName}`} />
       <PageHeaderAction>
         <Link className="btn btn-ghost" to={`/teams/${teamId}/ratings`}>
-          ← Ratings
+          Ratings
         </Link>
       </PageHeaderAction>
 

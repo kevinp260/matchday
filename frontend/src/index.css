@@ -320,6 +320,12 @@ input:focus {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  /* Buttons keep the UA default padding (~1px 6px) since the global
+     `button` reset doesn't touch it -- without this it sits down and
+     right of where the plain-text team name renders on pages that can't
+     switch teams (e.g. a member's ratings page), so the title jumps
+     slightly when navigating between the two. */
+  padding: 0;
 }
 
 .team-switch-trigger svg {
