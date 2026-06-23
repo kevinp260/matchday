@@ -13,7 +13,7 @@ import TacticsBoard from './pages/TacticsBoard'
 import MemberRatings from './pages/MemberRatings'
 import ManageRatingAttributes from './pages/ManageRatingAttributes'
 import RateSquad from './pages/RateSquad'
-import JoinInvite from './pages/JoinInvite'
+import JoinTeam from './pages/JoinTeam'
 import Settings from './pages/Settings'
 
 function App() {
@@ -48,7 +48,7 @@ function App() {
         <Route path="ratings/:membershipId" element={<MemberRatings />} />
         <Route path="settings" element={<Settings />} />
       </Route>
-      <Route path="/join/:token" element={<JoinInvite />} />
+      <Route path="/join/:code" element={<JoinTeam />} />
     </Routes>
   )
 }
