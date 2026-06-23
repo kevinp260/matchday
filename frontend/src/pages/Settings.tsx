@@ -127,7 +127,7 @@ export default function Settings() {
       ) : (
         <div className="card" style={{ marginTop: 16 }}>
           <div className="field-row">
-            <div className="field" style={{ flex: '0 0 110px' }}>
+            <div className="field">
               <label className="label" htmlFor="settings-jersey">
                 Jersey number
               </label>
@@ -142,15 +142,16 @@ export default function Settings() {
 
             {isCoachOrAdmin && (
               <div className="field">
-                <label className="label">
-                  <input
-                    type="checkbox"
-                    checked={isCaptain}
-                    onChange={(e) => setCaptainOverride(e.target.checked)}
-                    style={{ marginRight: 6 }}
-                  />
+                <span className="label">Captain</span>
+                <button
+                  type="button"
+                  className={`pill captain-toggle${isCaptain ? ' sel' : ''}`}
+                  aria-pressed={isCaptain}
+                  onClick={() => setCaptainOverride(!isCaptain)}
+                >
+                  <span className="cap">C</span>
                   Captain
-                </label>
+                </button>
               </div>
             )}
           </div>
