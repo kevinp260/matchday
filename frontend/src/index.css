@@ -796,9 +796,33 @@ input[type='number'] {
   background: var(--pitch);
   border-radius: var(--r-md);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  aspect-ratio: 2 / 3;
+  /* Landscape, not a full goal-to-goal portrait pitch -- closer to the
+     broadcast "team shape on a half pitch" convention, and a real cut in
+     how much vertical space gets reserved for it on a phone screen.
+     touch-action deliberately omitted here: per the CSS Touch Action
+     spec, an ancestor's value intersects with (can only restrict, never
+     re-enable) a descendant's, so setting it on the whole container was
+     blocking native scroll for touches on empty grass too, not just on
+     tokens. .pitch-token/.pool-chip already carry their own
+     touch-action: none independently, which is all dragging needs. */
+  aspect-ratio: 3 / 2;
   width: 100%;
-  touch-action: none;
+}
+
+.pitch-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.6;
+  fill: none;
+  pointer-events: none;
+}
+
+.pitch-lines .pitch-spot {
+  fill: rgba(255, 255, 255, 0.35);
+  stroke: none;
 }
 
 .pitch-token {
