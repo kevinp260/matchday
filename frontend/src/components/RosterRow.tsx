@@ -127,17 +127,33 @@ export default function RosterRow({
             View ratings
           </Link>
 
-          <div className="field">
-            <label className="label" htmlFor={`number-${membership.id}`}>
-              Jersey number
-            </label>
-            <input
-              id={`number-${membership.id}`}
-              type="number"
-              min={0}
-              value={jerseyNumber}
-              onChange={(e) => setJerseyNumber(e.target.value)}
-            />
+          <div className="field-row">
+            <div className="field" style={{ flex: '0 0 110px' }}>
+              <label className="label" htmlFor={`number-${membership.id}`}>
+                Jersey number
+              </label>
+              <input
+                id={`number-${membership.id}`}
+                type="number"
+                min={0}
+                value={jerseyNumber}
+                onChange={(e) => setJerseyNumber(e.target.value)}
+              />
+            </div>
+
+            {isCoachOrAdmin && (
+              <div className="field">
+                <label className="label">
+                  <input
+                    type="checkbox"
+                    checked={isCaptain}
+                    onChange={(e) => setIsCaptain(e.target.checked)}
+                    style={{ marginRight: 6 }}
+                  />
+                  Captain
+                </label>
+              </div>
+            )}
           </div>
 
           <div className="field">
@@ -160,17 +176,31 @@ export default function RosterRow({
             </div>
           </div>
 
-          <div className="field">
-            <label className="label" htmlFor={`avail-${membership.id}`}>
-              Availability
-            </label>
-            <Select
-              id={`avail-${membership.id}`}
-              label="Availability"
-              value={availability}
-              onChange={(v) => setAvailability(v as Availability)}
-              options={AVAILABILITY_SELECT_OPTIONS}
-            />
+          <div className="field-row">
+            <div className="field">
+              <label className="label" htmlFor={`avail-${membership.id}`}>
+                Availability
+              </label>
+              <Select
+                id={`avail-${membership.id}`}
+                label="Availability"
+                value={availability}
+                onChange={(v) => setAvailability(v as Availability)}
+                options={AVAILABILITY_SELECT_OPTIONS}
+              />
+            </div>
+
+            <div className="field">
+              <label className="label" htmlFor={`from-${membership.id}`}>
+                Available from (optional)
+              </label>
+              <DateInput
+                id={`from-${membership.id}`}
+                mode="date"
+                value={availableFrom}
+                onChange={setAvailableFrom}
+              />
+            </div>
           </div>
 
           <div className="field">
@@ -185,32 +215,6 @@ export default function RosterRow({
               onChange={(e) => setNote(e.target.value)}
             />
           </div>
-
-          <div className="field">
-            <label className="label" htmlFor={`from-${membership.id}`}>
-              Available from (optional)
-            </label>
-            <DateInput
-              id={`from-${membership.id}`}
-              mode="date"
-              value={availableFrom}
-              onChange={setAvailableFrom}
-            />
-          </div>
-
-          {isCoachOrAdmin && (
-            <div className="field">
-              <label className="label">
-                <input
-                  type="checkbox"
-                  checked={isCaptain}
-                  onChange={(e) => setIsCaptain(e.target.checked)}
-                  style={{ marginRight: 6 }}
-                />
-                Captain
-              </label>
-            </div>
-          )}
 
           {isAdmin && (
             <div className="field">

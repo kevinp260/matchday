@@ -94,24 +94,28 @@ export default function TeamLayout() {
           <div className="page-header-title">
             <div>
               <h1>{title}</h1>
-              <div className="page-header-subtitle-row">
+              {!subtitleOverride && (teamsQuery.data?.length ?? 0) > 1 ? (
+                <Select
+                  label="Switch team"
+                  value={teamId}
+                  onChange={(newTeamId) =>
+                    navigate(buildSwitchPath(location.pathname, teamId, newTeamId))
+                  }
+                  options={(teamsQuery.data ?? []).map((team) => ({
+                    value: team.id,
+                    label: team.name,
+                  }))}
+                  customTrigger={
+                    <>
+                      <span>{subtitle}</span>
+                      <ChevronDownIcon />
+                    </>
+                  }
+                  triggerClassName="page-header-subtitle team-switch-trigger"
+                />
+              ) : (
                 <p className="page-header-subtitle">{subtitle}</p>
-                {!subtitleOverride && (teamsQuery.data?.length ?? 0) > 1 && (
-                  <Select
-                    label="Switch team"
-                    value={teamId}
-                    onChange={(newTeamId) =>
-                      navigate(buildSwitchPath(location.pathname, teamId, newTeamId))
-                    }
-                    options={(teamsQuery.data ?? []).map((team) => ({
-                      value: team.id,
-                      label: team.name,
-                    }))}
-                    icon={<ChevronDownIcon />}
-                    iconLabel="Switch team"
-                  />
-                )}
-              </div>
+              )}
             </div>
           </div>
           <div className="page-header-actions" ref={setHeaderActionsNode} />

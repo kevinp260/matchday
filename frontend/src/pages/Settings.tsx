@@ -6,6 +6,7 @@ import { getPositions, updateMembership, type Availability, type PreferredFoot }
 import { useMyMembership } from '../hooks/useMyMembership'
 import Select from '../components/Select'
 import DateInput from '../components/DateInput'
+import PageHeaderAction from '../components/PageHeaderAction'
 
 const FOOT_OPTIONS: PreferredFoot[] = ['left', 'right', 'both']
 const AVAILABILITY_OPTIONS: Availability[] = ['available', 'injured', 'unavailable']
@@ -67,10 +68,13 @@ export default function Settings() {
 
   return (
     <div className="settings-content">
-      <div className="inset">
-        <Link className="btn btn-ghost" to="/teams" style={{ marginBottom: 16, display: 'inline-block' }}>
+      <PageHeaderAction>
+        <Link className="btn btn-ghost" to="/teams">
           ← Your teams
         </Link>
+      </PageHeaderAction>
+
+      <div className="inset">
         <p className="label">Your name and preferred foot, shown wherever your squad sees you.</p>
       </div>
 
@@ -122,17 +126,33 @@ export default function Settings() {
         <p className="inset">You're not a member of this team.</p>
       ) : (
         <div className="card" style={{ marginTop: 16 }}>
-          <div className="field">
-            <label className="label" htmlFor="settings-jersey">
-              Jersey number
-            </label>
-            <input
-              id="settings-jersey"
-              type="number"
-              min={0}
-              value={jerseyNumber}
-              onChange={(e) => setJerseyOverride(e.target.value)}
-            />
+          <div className="field-row">
+            <div className="field" style={{ flex: '0 0 110px' }}>
+              <label className="label" htmlFor="settings-jersey">
+                Jersey number
+              </label>
+              <input
+                id="settings-jersey"
+                type="number"
+                min={0}
+                value={jerseyNumber}
+                onChange={(e) => setJerseyOverride(e.target.value)}
+              />
+            </div>
+
+            {isCoachOrAdmin && (
+              <div className="field">
+                <label className="label">
+                  <input
+                    type="checkbox"
+                    checked={isCaptain}
+                    onChange={(e) => setCaptainOverride(e.target.checked)}
+                    style={{ marginRight: 6 }}
+                  />
+                  Captain
+                </label>
+              </div>
+            )}
           </div>
 
           <div className="field">
@@ -155,17 +175,31 @@ export default function Settings() {
             </div>
           </div>
 
-          <div className="field">
-            <label className="label" htmlFor="settings-availability">
-              Availability
-            </label>
-            <Select
-              id="settings-availability"
-              label="Availability"
-              value={availability}
-              onChange={(v) => setAvailabilityOverride(v as Availability)}
-              options={AVAILABILITY_SELECT_OPTIONS}
-            />
+          <div className="field-row">
+            <div className="field">
+              <label className="label" htmlFor="settings-availability">
+                Availability
+              </label>
+              <Select
+                id="settings-availability"
+                label="Availability"
+                value={availability}
+                onChange={(v) => setAvailabilityOverride(v as Availability)}
+                options={AVAILABILITY_SELECT_OPTIONS}
+              />
+            </div>
+
+            <div className="field">
+              <label className="label" htmlFor="settings-from">
+                Available from (optional)
+              </label>
+              <DateInput
+                id="settings-from"
+                mode="date"
+                value={availableFrom}
+                onChange={setAvailableFromOverride}
+              />
+            </div>
           </div>
 
           <div className="field">
@@ -180,32 +214,6 @@ export default function Settings() {
               onChange={(e) => setNoteOverride(e.target.value)}
             />
           </div>
-
-          <div className="field">
-            <label className="label" htmlFor="settings-from">
-              Available from (optional)
-            </label>
-            <DateInput
-              id="settings-from"
-              mode="date"
-              value={availableFrom}
-              onChange={setAvailableFromOverride}
-            />
-          </div>
-
-          {isCoachOrAdmin && (
-            <div className="field">
-              <label className="label">
-                <input
-                  type="checkbox"
-                  checked={isCaptain}
-                  onChange={(e) => setCaptainOverride(e.target.checked)}
-                  style={{ marginRight: 6 }}
-                />
-                Captain
-              </label>
-            </div>
-          )}
 
           {teamDetailsMutation.isError && (
             <p className="error-text">Couldn't save team details.</p>

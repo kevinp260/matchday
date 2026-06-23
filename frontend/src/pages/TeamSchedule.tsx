@@ -223,18 +223,25 @@ export default function TeamSchedule() {
             </>
           )}
 
-          <div className="field">
-            <label className="label" htmlFor="event-start">
-              Start time
-            </label>
-            <DateInput id="event-start" mode="datetime" value={startTime} onChange={setStartTime} />
-          </div>
+          <div className="field-row">
+            <div className="field">
+              <label className="label" htmlFor="event-start">
+                Start time
+              </label>
+              <DateInput
+                id="event-start"
+                mode="datetime"
+                value={startTime}
+                onChange={setStartTime}
+              />
+            </div>
 
-          <div className="field">
-            <label className="label" htmlFor="event-meet">
-              Meet time (optional)
-            </label>
-            <DateInput id="event-meet" mode="datetime" value={meetTime} onChange={setMeetTime} />
+            <div className="field">
+              <label className="label" htmlFor="event-meet">
+                Meet time (optional)
+              </label>
+              <DateInput id="event-meet" mode="datetime" value={meetTime} onChange={setMeetTime} />
+            </div>
           </div>
 
           <div className="field">

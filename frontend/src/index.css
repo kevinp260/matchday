@@ -196,6 +196,21 @@ input:focus {
   margin-bottom: 14px;
 }
 
+/* Two fields sharing a row instead of each claiming the full width --
+   align-items: flex-end keeps controls lined up at the bottom even when
+   one field has a label above it and the other doesn't (e.g. a number
+   input next to a bare checkbox). */
+.field-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.field-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
 .error-text {
   color: var(--danger);
   font-size: 13px;
@@ -294,22 +309,23 @@ input:focus {
   margin: 0;
 }
 
-.page-header-subtitle-row {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.page-header-subtitle-row .icon-btn {
-  width: 22px;
-  height: 22px;
-}
-
 .page-header-subtitle {
   margin: 2px 0 0;
   font-size: 13px;
   font-weight: 400;
   color: var(--ink-2);
+}
+
+.team-switch-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.team-switch-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .page-header-actions:empty {
@@ -514,7 +530,11 @@ input:focus {
   background: var(--card);
   color: var(--ink);
   min-height: 44px;
-  display: inline-flex;
+  /* flex (not inline-flex) so it's block-level and fills a plain block
+     parent (a .field) the way input/DateInput do -- a flex item still
+     gets blockified by its parent flex container regardless, so standalone
+     uses (e.g. next to a .seg toggle) keep sizing to content as before. */
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;

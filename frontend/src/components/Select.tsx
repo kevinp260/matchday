@@ -17,11 +17,12 @@ interface SelectProps<T extends string> {
   // read for no benefit -- it only renders once there's an actual list to
   // search through.
   searchThreshold?: number
-  // When set, the trigger renders as a small icon button (e.g. next to a
-  // title that already shows the current value) instead of the default
-  // text+chevron box -- same drawer/option behavior either way.
-  icon?: ReactNode
-  iconLabel?: string
+  // Replaces the default text+chevron box trigger entirely (e.g. a title
+  // that's already shown elsewhere, with just a small chevron beside it)
+  // -- same drawer/option behavior either way. triggerClassName replaces
+  // "select-trigger" on the button so it can match its surroundings.
+  customTrigger?: ReactNode
+  triggerClassName?: string
 }
 
 export default function Select<T extends string>({
@@ -31,8 +32,8 @@ export default function Select<T extends string>({
   label,
   id,
   searchThreshold = 8,
-  icon,
-  iconLabel,
+  customTrigger,
+  triggerClassName,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -51,22 +52,19 @@ export default function Select<T extends string>({
 
   return (
     <>
-      {icon ? (
-        <button
-          id={id}
-          type="button"
-          className="icon-btn"
-          onClick={() => setOpen(true)}
-          aria-label={iconLabel}
-        >
-          {icon}
-        </button>
-      ) : (
-        <button id={id} type="button" className="select-trigger" onClick={() => setOpen(true)}>
-          <span>{selected?.label ?? 'Select…'}</span>
-          <ChevronDownIcon className="select-trigger-chevron" />
-        </button>
-      )}
+      <button
+        id={id}
+        type="button"
+        className={triggerClassName ?? 'select-trigger'}
+        onClick={() => setOpen(true)}
+      >
+        {customTrigger ?? (
+          <>
+            <span>{selected?.label ?? 'Select…'}</span>
+            <ChevronDownIcon className="select-trigger-chevron" />
+          </>
+        )}
+      </button>
 
       <Drawer
         open={open}
