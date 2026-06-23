@@ -128,7 +128,7 @@ export default function RosterRow({
           </Link>
 
           <div className="field-row">
-            <div className="field" style={{ flex: '0 0 110px' }}>
+            <div className="field">
               <label className="label" htmlFor={`number-${membership.id}`}>
                 Jersey number
               </label>
@@ -143,15 +143,16 @@ export default function RosterRow({
 
             {isCoachOrAdmin && (
               <div className="field">
-                <label className="label">
-                  <input
-                    type="checkbox"
-                    checked={isCaptain}
-                    onChange={(e) => setIsCaptain(e.target.checked)}
-                    style={{ marginRight: 6 }}
-                  />
+                <span className="label">Captain</span>
+                <button
+                  type="button"
+                  className={`pill captain-toggle${isCaptain ? ' sel' : ''}`}
+                  aria-pressed={isCaptain}
+                  onClick={() => setIsCaptain((c) => !c)}
+                >
+                  <span className="cap">C</span>
                   Captain
-                </label>
+                </button>
               </div>
             )}
           </div>

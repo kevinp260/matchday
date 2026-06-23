@@ -686,6 +686,31 @@ input[type='number'] {
   flex-shrink: 0;
 }
 
+/* A toggle, not a multi-select chip like position pills -- reuses .pill's
+   shape/border so it reads as the same family of control, but a bit
+   bigger (closer to the input it sits beside) and warm-tinted when on,
+   matching the existing captain badge color elsewhere instead of brand
+   blue, which would wrongly suggest it's a selection/action. */
+.captain-toggle {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 14px;
+  gap: 7px;
+}
+
+.captain-toggle .cap {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.captain-toggle.sel {
+  background: var(--warning-tint);
+  color: var(--warning-on-tint);
+  border-color: transparent;
+  font-weight: 600;
+}
+
 .badge {
   font-size: 11px;
   font-weight: 600;
