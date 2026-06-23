@@ -4,7 +4,7 @@ import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { getMemberRatings, listRatingAttributes, setMemberRating, type RatingAttribute } from '../api/ratings'
 import { useMyMembership } from '../hooks/useMyMembership'
 import PageHeaderSubtitle from '../components/PageHeaderSubtitle'
-import type { TeamLayoutContext } from '../components/PageHeaderAction'
+import PageHeaderAction, { type TeamLayoutContext } from '../components/PageHeaderAction'
 
 export default function MemberRatings() {
   const { id, membershipId } = useParams<{ id: string; membershipId: string }>()
@@ -45,6 +45,11 @@ export default function MemberRatings() {
     return (
       <div>
         <PageHeaderSubtitle text={`${teamName} - ${playerName}`} />
+        <PageHeaderAction>
+          <Link className="btn btn-ghost" to={`/teams/${teamId}/ratings`}>
+            ← Ratings
+          </Link>
+        </PageHeaderAction>
         <p className="inset error-text">You don't have access to this player's ratings.</p>
       </div>
     )
@@ -55,11 +60,11 @@ export default function MemberRatings() {
   return (
     <div>
       <PageHeaderSubtitle text={`${teamName} - ${playerName}`} />
-      <div className="inset">
-        <Link className="btn btn-ghost" to=".." style={{ display: 'inline-block' }}>
+      <PageHeaderAction>
+        <Link className="btn btn-ghost" to={`/teams/${teamId}/ratings`}>
           ← Ratings
         </Link>
-      </div>
+      </PageHeaderAction>
 
       <div className="divided-list" style={{ marginTop: 12 }}>
         {activeAttributes.map((attr) => (
