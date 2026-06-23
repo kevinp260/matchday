@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, mixins
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -79,7 +80,7 @@ class PositionListView(generics.ListAPIView):
     queryset = Position.objects.all()
 
 
-class MembershipDetailView(generics.RetrieveUpdateAPIView):
+class MembershipDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = MembershipSerializer
     lookup_url_kwarg = "id"
 
@@ -101,6 +102,8 @@ class MembershipDetailView(generics.RetrieveUpdateAPIView):
             if "role" in request.data:
                 requester_membership = get_membership_or_404(request.user, obj.team_id)
                 require_admin(requester_membership)
+        if request.method == "DELETE" and obj.user_id != request.user.id:
+            self.permission_denied(request, message="You can only leave a team yourself.")
 
     def perform_update(self, serializer):
         if serializer.validated_data.get("is_captain"):
@@ -108,3 +111,20 @@ class MembershipDetailView(generics.RetrieveUpdateAPIView):
                 pk=serializer.instance.pk
             ).update(is_captain=False)
         serializer.save()
+
+    def perform_destroy(self, instance):
+        other_memberships = Membership.objects.filter(team_id=instance.team_id).exclude(
+            pk=instance.pk
+        )
+        if not other_memberships.exists():
+            # Leaving member was the last one on the team -- nothing left to
+            # manage, so the team and all its history go with them.
+            instance.team.delete()
+            return
+        if instance.role == Membership.Role.ADMIN and not other_memberships.filter(
+            role=Membership.Role.ADMIN
+        ).exists():
+            raise ValidationError(
+                "Promote another member to admin before leaving, so the team still has one."
+            )
+        instance.delete()

@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { getMe, updateMe } from '../api/me'
-import { getPositions, updateMembership, type Availability, type PreferredFoot } from '../api/teams'
+import {
+  getPositions,
+  leaveTeam,
+  updateMembership,
+  type Availability,
+  type PreferredFoot,
+} from '../api/teams'
 import { useMyMembership } from '../hooks/useMyMembership'
 import Select from '../components/Select'
 import DateInput from '../components/DateInput'
-import PageHeaderAction from '../components/PageHeaderAction'
+import PageHeaderAction, { type TeamLayoutContext } from '../components/PageHeaderAction'
 
 const FOOT_OPTIONS: PreferredFoot[] = ['left', 'right', 'both']
 const AVAILABILITY_OPTIONS: Availability[] = ['available', 'injured', 'unavailable']
@@ -18,10 +24,13 @@ const AVAILABILITY_SELECT_OPTIONS = AVAILABILITY_OPTIONS.map((a) => ({
 export default function Settings() {
   const { id } = useParams<{ id: string }>()
   const teamId = id as string
+  const navigate = useNavigate()
+  const { teamName } = useOutletContext<TeamLayoutContext>()
   const queryClient = useQueryClient()
   const meQuery = useQuery({ queryKey: ['me'], queryFn: getMe })
   const { membership, membersQuery, isCoachOrAdmin } = useMyMembership(teamId)
   const positionsQuery = useQuery({ queryKey: ['positions'], queryFn: getPositions })
+  const [confirmingLeave, setConfirmingLeave] = useState(false)
 
   // Local edits override the fetched value until saved; before any edit,
   // each input just reflects whatever the API returned.
@@ -66,11 +75,21 @@ export default function Settings() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['members', teamId] }),
   })
 
+  const isOnlyMember = membersQuery.data?.length === 1
+
+  const leaveMutation = useMutation({
+    mutationFn: () => leaveTeam(membership!.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['teams'] })
+      navigate('/teams')
+    },
+  })
+
   return (
     <div className="settings-content">
       <PageHeaderAction>
         <Link className="btn btn-ghost" to="/teams">
-          ← Your teams
+          Your teams
         </Link>
       </PageHeaderAction>
 
@@ -228,6 +247,52 @@ export default function Settings() {
           >
             {teamDetailsMutation.isPending ? 'Saving…' : 'Save'}
           </button>
+        </div>
+      )}
+
+      {membership && (
+        <div className="card" style={{ marginTop: 16 }}>
+          {!confirmingLeave ? (
+            <button
+              className="btn btn-danger"
+              type="button"
+              onClick={() => setConfirmingLeave(true)}
+            >
+              Leave team
+            </button>
+          ) : (
+            <>
+              <p style={{ margin: '0 0 12px' }}>
+                {isOnlyMember
+                  ? `You're the only member of ${teamName} -- leaving will permanently delete the team and all its history.`
+                  : `Leave ${teamName}? You'll lose access to its schedule, squad and history.`}
+              </p>
+              {leaveMutation.isError && (
+                <p className="error-text">{leaveMutation.error.message}</p>
+              )}
+              <div className="inline-form">
+                <button
+                  className="btn btn-danger"
+                  type="button"
+                  onClick={() => leaveMutation.mutate()}
+                  disabled={leaveMutation.isPending}
+                >
+                  {leaveMutation.isPending
+                    ? 'Leaving…'
+                    : isOnlyMember
+                      ? 'Yes, delete the team'
+                      : 'Yes, leave'}
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  onClick={() => setConfirmingLeave(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
