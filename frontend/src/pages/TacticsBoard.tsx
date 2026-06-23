@@ -21,6 +21,13 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
+// Typing "3312" should produce "3-3-1-2" -- each digit is its own row count
+// (no real formation row runs into double digits), so the hyphens are
+// derived from digit boundaries rather than typed directly.
+function formatFormationInput(raw: string): string {
+  return raw.replace(/[^0-9]/g, '').split('').join('-')
+}
+
 function initials(user: { name: string; email: string }) {
   return (user.name || user.email).slice(0, 2).toUpperCase()
 }
@@ -50,6 +57,13 @@ function PitchDroppable({ children }: { children: React.ReactNode }) {
   const { setNodeRef } = useDroppable({ id: 'pitch' })
   return (
     <div ref={setNodeRef} className="pitch">
+      <svg className="pitch-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <rect x="18" y="2" width="64" height="16" />
+        <rect x="18" y="82" width="64" height="16" />
+        <line x1="0" y1="50" x2="100" y2="50" />
+        <circle cx="50" cy="50" r="14" />
+        <circle className="pitch-spot" cx="50" cy="50" r="0.8" />
+      </svg>
       {children}
     </div>
   )
@@ -306,14 +320,16 @@ export default function TacticsBoard() {
           <input
             id="lineup-formation"
             type="text"
+            inputMode="numeric"
             value={formation}
-            onChange={(e) => setFormation(e.target.value)}
+            onChange={(e) => setFormation(formatFormationInput(e.target.value))}
             placeholder="e.g. 2-3-1"
           />
         </div>
         {setupMutation.isError && (
           <p className="error-text">
-            Check the formation matches the format (defense-midfield-forward + goalkeeper).
+            Check the formation rows (1-5, front to back) plus the goalkeeper add up to the
+            format.
           </p>
         )}
         <button
@@ -379,13 +395,17 @@ export default function TacticsBoard() {
             <input
               id="tactics-formation"
               type="text"
+              inputMode="numeric"
               value={formation}
-              onChange={(e) => setFormation(e.target.value)}
+              onChange={(e) => setFormation(formatFormationInput(e.target.value))}
               placeholder="e.g. 2-3-1"
             />
           </div>
           {setupMutation.isError && (
-            <p className="error-text">Check the formation matches the format.</p>
+            <p className="error-text">
+              Check the formation rows (1-5, front to back) plus the goalkeeper add up to the
+              format.
+            </p>
           )}
           <button
             className="btn btn-primary"

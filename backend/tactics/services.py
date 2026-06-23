@@ -1,11 +1,32 @@
 from teams.models import Position
 
-LINE_Y = {
-    "goalkeeper": 0.05,
-    "defender": 0.25,
-    "midfielder": 0.55,
-    "forward": 0.85,
-}
+GOALKEEPER_Y = 0.05
+DEFENDER_Y = 0.25
+FORWARD_Y = 0.85
+
+MIN_FORMATION_ROWS = 1
+MAX_FORMATION_ROWS = 5
+
+
+def _row_y(index: int, total: int) -> float:
+    """Evenly spaces outfield row `index` (0 = nearest goal, total-1 = furthest
+    forward) between the defender and forward lines. Reproduces today's fixed
+    midfielder Y (0.55) exactly when total == 3, so existing 3-row formations
+    look identical to before."""
+    if total == 1:
+        return FORWARD_Y
+    return DEFENDER_Y + (FORWARD_Y - DEFENDER_Y) * index / (total - 1)
+
+
+def _row_group(index: int, total: int) -> str:
+    """Position.Group only has goalkeeper/defender/midfielder/forward -- there's
+    no separate code for a defensive vs. attacking midfield row, so every
+    interior row reuses "midfielder" and rows are told apart by height alone."""
+    if index == 0:
+        return "defender"
+    if index == total - 1:
+        return "forward"
+    return "midfielder"
 
 
 def _line_positions(group: str, count: int) -> list[str]:
@@ -31,13 +52,17 @@ def _line_positions(group: str, count: int) -> list[str]:
 
 
 def parse_formation(formation: str, format_count: int) -> list[int]:
-    """Validate a 'D-M-F' formation string against the lineup's format. Returns [d, m, f]."""
+    """Validate a hyphen-separated formation string (front-to-back row counts,
+    excluding the goalkeeper) against the lineup's format. Returns the rows."""
     try:
         parts = [int(p) for p in formation.split("-")]
     except ValueError as exc:
         raise ValueError("formation must be hyphen-separated integers, e.g. '2-3-1'") from exc
-    if len(parts) != 3:
-        raise ValueError("formation must have exactly three parts: defense-midfield-forward")
+    if not (MIN_FORMATION_ROWS <= len(parts) <= MAX_FORMATION_ROWS):
+        raise ValueError(
+            f"formation must have {MIN_FORMATION_ROWS} to {MAX_FORMATION_ROWS} "
+            "hyphen-separated rows, e.g. '2-3-1' or '3-1-2-1-2'"
+        )
     if any(p < 0 for p in parts):
         raise ValueError("formation parts must be zero or positive")
     if sum(parts) + 1 != format_count:
@@ -63,22 +88,24 @@ def seed_lineup_slots(lineup, formation: str) -> None:
         )
         return
 
-    defense, midfield, forward = parse_formation(formation, format_count)
-    lines = [
-        ("goalkeeper", 1),
-        ("defender", defense),
-        ("midfielder", midfield),
-        ("forward", forward),
-    ]
-
+    rows = parse_formation(formation, format_count)
+    total_rows = len(rows)
     position_by_code = {p.code: p for p in Position.objects.all()}
 
-    slots = []
-    for group, count in lines:
+    slots = [
+        LineupSlot(
+            lineup=lineup,
+            position=position_by_code.get("GK"),
+            x=0.5,
+            y=GOALKEEPER_Y,
+            role=LineupSlot.Role.STARTER,
+        )
+    ]
+    for index, count in enumerate(rows):
         if count == 0:
             continue
-        codes = ["GK"] if group == "goalkeeper" else _line_positions(group, count)
-        y = LINE_Y[group]
+        codes = _line_positions(_row_group(index, total_rows), count)
+        y = _row_y(index, total_rows)
         for i, code in enumerate(codes):
             x = 0.5 if count == 1 else 0.15 + 0.7 * i / (count - 1)
             slots.append(
