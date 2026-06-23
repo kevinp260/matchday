@@ -89,7 +89,7 @@ export default function Settings() {
     <div className="settings-content">
       <PageHeaderAction>
         <Link className="btn btn-ghost" to="/teams">
-          Your teams
+          My Teams
         </Link>
       </PageHeaderAction>
 
