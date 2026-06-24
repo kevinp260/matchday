@@ -1,6 +1,9 @@
+name: matchday-dev
+
 services:
   db:
     image: postgres:16-alpine
+    container_name: matchday-dev-db
     environment:
       POSTGRES_DB: matchday
       POSTGRES_USER: matchday
@@ -15,6 +18,7 @@ services:
 
   backend:
     build: ./backend
+    container_name: matchday-dev-backend
     env_file:
       - .env
     environment:
@@ -29,6 +33,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    container_name: matchday-dev-redis
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -37,6 +42,7 @@ services:
 
   worker:
     build: ./backend
+    container_name: matchday-dev-worker
     command: celery -A config worker -l info
     env_file:
       - .env
@@ -52,6 +58,7 @@ services:
 
   beat:
     build: ./backend
+    container_name: matchday-dev-beat
     command: celery -A config beat -l info
     env_file:
       - .env
