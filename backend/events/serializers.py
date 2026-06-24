@@ -23,6 +23,7 @@ class EventSerializer(serializers.ModelSerializer):
             "id",
             "team",
             "type",
+            "status",
             "title",
             "start_time",
             "end_time",
@@ -40,6 +41,7 @@ class EventSerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id",
             "team",
+            "status",
             "created_by",
             "our_score",
             "opponent_score",

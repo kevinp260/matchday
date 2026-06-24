@@ -2,6 +2,8 @@ from django.shortcuts import get_object_or_404
 from rest_framework import generics
 
 from events.models import Event
+from notifications.services import notify_users
+from teams.models import Membership
 from teams.permissions import get_membership_or_404, is_coach_or_admin, require_coach_or_admin
 
 from .models import Announcement, Comment
@@ -23,7 +25,19 @@ class TeamAnnouncementsView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         membership = get_membership_or_404(self.request.user, self.kwargs["team_id"])
         require_coach_or_admin(membership)
-        serializer.save(team_id=self.kwargs["team_id"], author=membership)
+        announcement = serializer.save(team_id=self.kwargs["team_id"], author=membership)
+
+        teammate_ids = (
+            Membership.objects.filter(team_id=self.kwargs["team_id"])
+            .exclude(id=membership.id)
+            .values_list("user_id", flat=True)
+        )
+        notify_users(
+            teammate_ids,
+            title="New announcement",
+            body=announcement.body[:120],
+            url=f"/teams/{self.kwargs['team_id']}",
+        )
 
 
 class AnnouncementDetailView(generics.RetrieveUpdateDestroyAPIView):

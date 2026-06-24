@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useRefreshSession, useSession } from '../hooks/useSession'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 import Login from './Login'
 import Signup from './Signup'
 
@@ -17,8 +18,12 @@ export default function AuthPage() {
   }
 
   return mode === 'login' ? (
-    <Login onLoggedIn={refreshSession} onSwitchToSignup={() => setMode('signup')} />
+    <Login onLoggedIn={refreshSession} onSwitchToSignup={() => setMode('signup')}>
+      <GoogleSignInButton onSignedIn={refreshSession} />
+    </Login>
   ) : (
-    <Signup onSignedUp={refreshSession} onSwitchToLogin={() => setMode('login')} />
+    <Signup onSignedUp={refreshSession} onSwitchToLogin={() => setMode('login')}>
+      <GoogleSignInButton onSignedIn={refreshSession} />
+    </Signup>
   )
 }

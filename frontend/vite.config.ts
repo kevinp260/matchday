@@ -4,14 +4,26 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Read the repo-root `.env` (one level up) instead of a separate
+  // frontend-only env file, so `VITE_GOOGLE_CLIENT_ID` lives next to the
+  // backend's `GOOGLE_CLIENT_ID` in one place.
+  envDir: '..',
   plugins: [
     react(),
     VitePWA({
+      // injectManifest (not the default generateSW) -- a hand-written
+      // service worker is the only way to also handle `push` /
+      // `notificationclick`, and precacheAndRoute keeps the offline-cache
+      // behaviour generateSW used to provide for free.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'autoUpdate',
       devOptions: {
         // Off by default -- the service worker only runs in production
         // builds otherwise, which makes it untestable against `npm run dev`.
         enabled: true,
+        type: 'module',
       },
       manifest: {
         name: 'Matchday',
