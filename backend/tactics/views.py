@@ -5,12 +5,22 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from events.models import Attendance, Event
+from notifications.services import notify_users
 from teams.models import Membership
 from teams.permissions import get_membership_or_404, require_coach_or_admin
 
 from .models import Lineup, LineupSlot
 from .serializers import LineupCreateSerializer, LineupSerializer, LineupSlotSerializer
 from .services import seed_lineup_slots
+
+
+def _notify_selected(member: Membership, event: Event) -> None:
+    notify_users(
+        [member.user_id],
+        title="You're in the squad",
+        body=f"{event.title or event.get_type_display()} · {event.start_time:%a %d %b, %H:%M}",
+        url=f"/teams/{event.team_id}/schedule/{event.id}/tactics",
+    )
 
 
 def _require_attending(membership, event):
@@ -69,6 +79,8 @@ class LineupSlotDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def perform_update(self, serializer):
         instance = serializer.instance
+        previous_membership_id = instance.membership_id
+        new_membership = None
         if "membership" in serializer.validated_data:
             new_membership = serializer.validated_data["membership"]
             if new_membership is not None:
@@ -83,6 +95,8 @@ class LineupSlotDetailView(generics.RetrieveUpdateDestroyAPIView):
                         {"membership_id": "This player is already placed in the lineup."}
                     )
         serializer.save()
+        if new_membership is not None and new_membership.id != previous_membership_id:
+            _notify_selected(new_membership, instance.lineup.event)
 
     def perform_destroy(self, instance):
         if instance.role != LineupSlot.Role.BENCH:
@@ -112,4 +126,5 @@ class LineupBenchView(APIView):
         slot = LineupSlot.objects.create(
             lineup=lineup, membership=member, role=LineupSlot.Role.BENCH, x=0.5, y=0.95
         )
+        _notify_selected(member, event)
         return Response(LineupSlotSerializer(slot).data, status=status.HTTP_201_CREATED)

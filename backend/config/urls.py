@@ -11,6 +11,7 @@ urlpatterns = [
     path("api/", include("tactics.urls")),
     path("api/", include("ratings.urls")),
     path("api/", include("boards.urls")),
+    path("api/", include("notifications.urls")),
     # Classic allauth views -- only used for the OAuth browser-redirect
     # dance once a social provider is enabled, not part of the JSON API.
     path("accounts/", include("allauth.urls")),

@@ -4,6 +4,7 @@ import type { Role, UserSummary } from './teams'
 const BASE = '/api'
 
 export type EventType = 'match' | 'training'
+export type EventStatus = 'scheduled' | 'cancelled'
 export type HomeAway = '' | 'home' | 'away'
 export type AttendanceStatus = 'attending' | 'maybe' | 'declined'
 
@@ -15,6 +16,7 @@ export interface Event {
   id: string
   team: string
   type: EventType
+  status: EventStatus
   title: string
   start_time: string
   end_time: string | null
@@ -94,6 +96,10 @@ export function getEvent(id: string): Promise<Event> {
 
 export function updateEvent(id: string, payload: EventUpdate): Promise<Event> {
   return call(`${BASE}/events/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) })
+}
+
+export function cancelEvent(id: string): Promise<Event> {
+  return call(`${BASE}/events/${id}/cancel/`, { method: 'POST' })
 }
 
 export function listAttendance(eventId: string): Promise<Attendance[]> {

@@ -10,6 +10,10 @@ backend/staticfiles/
 backend/media/
 *.sqlite3
 
+# Celery beat -- local schedule db, written into the bind-mounted backend/
+# dir by `celery beat` in dev since it shares the working directory.
+backend/celerybeat-schedule
+
 # Env
 .env
 .env.prod
@@ -17,6 +21,7 @@ backend/media/
 # Node / frontend
 node_modules/
 frontend/dist/
+frontend/dev-dist/
 frontend/.vite/
 
 # Editors / OS

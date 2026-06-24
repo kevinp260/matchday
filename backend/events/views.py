@@ -5,6 +5,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from notifications.services import notify_users
+from teams.models import Membership
 from teams.permissions import get_membership_or_404, require_coach_or_admin
 
 from .models import Attendance, Event
@@ -14,7 +16,7 @@ from .serializers import (
     ResultInputSerializer,
     TeamRecordSerializer,
 )
-from .services import generate_recurring_events
+from .services import cancel_event, describe_event, generate_recurring_events
 
 
 class TeamEventsView(generics.ListCreateAPIView):
@@ -42,6 +44,18 @@ class TeamEventsView(generics.ListCreateAPIView):
         require_coach_or_admin(membership)
         event = serializer.save(team_id=self.kwargs["team_id"], created_by=membership)
         generate_recurring_events(event)
+
+        teammate_ids = (
+            Membership.objects.filter(team_id=event.team_id)
+            .exclude(id=membership.id)
+            .values_list("user_id", flat=True)
+        )
+        notify_users(
+            teammate_ids,
+            title=f"New {event.get_type_display().lower()} scheduled",
+            body=f"{describe_event(event)} · {event.start_time:%a %d %b, %H:%M}",
+            url=f"/teams/{event.team_id}/schedule/{event.id}",
+        )
 
 
 class EventDetailView(generics.RetrieveUpdateAPIView):
@@ -79,6 +93,9 @@ class MyAttendanceView(APIView):
         event = get_object_or_404(Event, id=event_id)
         membership = get_membership_or_404(request.user, event.team_id)
 
+        if event.status == Event.Status.CANCELLED:
+            raise ValidationError({"detail": "This event has been cancelled."})
+
         input_serializer = MyAttendanceInputSerializer(data=request.data)
         input_serializer.is_valid(raise_exception=True)
 
@@ -96,6 +113,8 @@ class EventResultView(APIView):
 
         if event.type != Event.Type.MATCH:
             raise ValidationError({"detail": "Only matches have a result."})
+        if event.status == Event.Status.CANCELLED:
+            raise ValidationError({"detail": "This event has been cancelled."})
 
         input_serializer = ResultInputSerializer(data=request.data)
         input_serializer.is_valid(raise_exception=True)
@@ -103,6 +122,21 @@ class EventResultView(APIView):
         event.our_score = input_serializer.validated_data["our_score"]
         event.opponent_score = input_serializer.validated_data["opponent_score"]
         event.save(update_fields=["our_score", "opponent_score"])
+        return Response(EventSerializer(event).data)
+
+
+class EventCancelView(APIView):
+    def post(self, request, id):
+        event = get_object_or_404(Event, id=id)
+        membership = get_membership_or_404(request.user, event.team_id)
+        require_coach_or_admin(membership)
+
+        if event.status == Event.Status.CANCELLED:
+            raise ValidationError({"detail": "This event is already cancelled."})
+        if event.start_time <= timezone.now():
+            raise ValidationError({"detail": "Can't cancel an event that has already started."})
+
+        cancel_event(event)
         return Response(EventSerializer(event).data)
 
 

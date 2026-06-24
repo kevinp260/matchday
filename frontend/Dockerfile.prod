@@ -2,6 +2,11 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
+# Vite inlines VITE_-prefixed vars into the bundle at build time, so it has
+# to be supplied as a build arg here rather than a container runtime env var.
+ARG VITE_GOOGLE_CLIENT_ID
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+
 COPY package.json package-lock.json ./
 RUN npm ci
 

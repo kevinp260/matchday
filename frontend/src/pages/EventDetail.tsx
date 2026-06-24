@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { useMyMembership } from '../hooks/useMyMembership'
 import {
+  cancelEvent,
   getEvent,
   listAttendance,
   setMyAttendance,
@@ -68,6 +69,13 @@ export default function EventDetail() {
       queryClient.invalidateQueries({ queryKey: ['comments', eventId] })
     },
   })
+  const cancelMutation = useMutation({
+    mutationFn: () => cancelEvent(eventId as string),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event', eventId] })
+      queryClient.invalidateQueries({ queryKey: ['events', teamId] })
+    },
+  })
   const deleteCommentMutation = useMutation({
     mutationFn: (commentId: string) => deleteComment(commentId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['comments', eventId] }),
@@ -92,6 +100,8 @@ export default function EventDetail() {
   const noResponse = (membersQuery.data ?? []).filter((m) => !respondedIds.has(m.id))
 
   const hasResult = event?.our_score != null && event?.opponent_score != null
+  const isCancelled = event?.status === 'cancelled'
+  const canCancel = !!event && !isCancelled && new Date(event.start_time) > new Date()
   const isAway = event?.home_away === 'away'
   const ourName = teamQuery.data?.name ?? 'Us'
   const theirName = event?.opponent || 'Opponent'
@@ -115,6 +125,11 @@ export default function EventDetail() {
                 ? `vs ${event.opponent}`
                 : 'Match'
               : event.title || 'Training'}
+          {isCancelled && (
+            <span className="status s-out" style={{ marginLeft: 10, verticalAlign: 'middle' }}>
+              Cancelled
+            </span>
+          )}
         </h2>
         {event && (
           <EventTimeline
@@ -126,14 +141,23 @@ export default function EventDetail() {
         )}
 
         {event && (
-          <Link
-            className="btn btn-ghost"
-            to="tactics"
-            style={{ marginTop: 12, marginBottom: 4, display: 'inline-block' }}
-          >
-            Tactics board
-          </Link>
+          <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+            <Link className="btn btn-ghost" to="tactics">
+              Tactics board
+            </Link>
+            {isCoachOrAdmin && canCancel && (
+              <button
+                className="btn btn-ghost"
+                type="button"
+                onClick={() => cancelMutation.mutate()}
+                disabled={cancelMutation.isPending}
+              >
+                Cancel event
+              </button>
+            )}
+          </div>
         )}
+        {cancelMutation.isError && <p className="error-text">Couldn't cancel that event.</p>}
       </div>
 
       <div className="card-grid">
@@ -161,6 +185,8 @@ export default function EventDetail() {
                   </div>
                 )}
               </>
+            ) : isCancelled ? (
+              <p style={{ margin: 0 }}>This match was cancelled.</p>
             ) : isCoachOrAdmin ? (
               <>
                 <h3>Set result</h3>
@@ -211,31 +237,37 @@ export default function EventDetail() {
 
         <div className="card">
           <h3>Your RSVP</h3>
-          <div className="inline-form" style={{ marginTop: 12, marginBottom: 12 }}>
-            {(['attending', 'maybe', 'declined'] as AttendanceStatus[]).map((status) => (
-              <button
-                key={status}
-                type="button"
-                className={`btn ${myAttendance?.status === status ? 'btn-primary' : 'btn-ghost'}`}
-                onClick={() => rsvpMutation.mutate(status)}
-                disabled={rsvpMutation.isPending}
-              >
-                {STATUS_LABEL[status]}
-              </button>
-            ))}
-          </div>
-          <div className="field">
-            <label className="label" htmlFor="rsvp-reason">
-              Reason (optional, e.g. on a decline)
-            </label>
-            <input
-              id="rsvp-reason"
-              type="text"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. injured, back in 2 weeks"
-            />
-          </div>
+          {isCancelled ? (
+            <p style={{ margin: 0 }}>This event was cancelled -- no RSVP needed.</p>
+          ) : (
+            <>
+              <div className="inline-form" style={{ marginTop: 12, marginBottom: 12 }}>
+                {(['attending', 'maybe', 'declined'] as AttendanceStatus[]).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    className={`btn ${myAttendance?.status === status ? 'btn-primary' : 'btn-ghost'}`}
+                    onClick={() => rsvpMutation.mutate(status)}
+                    disabled={rsvpMutation.isPending}
+                  >
+                    {STATUS_LABEL[status]}
+                  </button>
+                ))}
+              </div>
+              <div className="field">
+                <label className="label" htmlFor="rsvp-reason">
+                  Reason (optional, e.g. on a decline)
+                </label>
+                <input
+                  id="rsvp-reason"
+                  type="text"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="e.g. injured, back in 2 weeks"
+                />
+              </div>
+            </>
+          )}
         </div>
 
         <div className="card">

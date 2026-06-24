@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "tactics",
     "ratings",
     "boards",
+    "notifications",
 ]
 
 if SOCIAL_PROVIDERS_ENABLED:
@@ -203,3 +204,62 @@ CSRF_TRUSTED_ORIGINS = env.list(
 )
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+
+
+# Web Push (VAPID) -- see the `notifications` app. Generate a keypair with
+# `python manage.py generate_vapid_keys`. Rotating these invalidates every
+# existing subscription instantly, so don't do it casually once there are
+# real subscribers.
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", default="")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", default="")
+VAPID_CLAIMS_SUB = env("VAPID_CLAIMS_SUB", default="mailto:admin@example.com")
+
+
+# Celery -- background task queue. Redis is both the broker and result
+# backend; there's only one periodic job today (event reminders) so a
+# separate result store isn't worth running.
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = CELERY_BROKER_URL
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = TIME_ZONE
+
+# Kept only so migration events.0003 (which seeded the original hour-based
+# ReminderRule rows before the minutes_before/kind rework) still replays
+# correctly against a brand-new database. Not read anywhere else -- to
+# configure reminder timing, edit DEFAULT_REMINDER_MINUTES_BEFORE /
+# DEFAULT_RSVP_REMINDER_DAYS_BEFORE below, or just use the Django admin.
+DEFAULT_REMINDER_HOURS_BEFORE = env.list(
+    "DEFAULT_REMINDER_HOURS_BEFORE", default=["24", "12", "3", "1"]
+)
+
+# Event reminders (see events.ReminderRule) -- these only seed the initial
+# rows on first `migrate`; after that, add/remove/disable rules from the
+# Django admin instead of editing env vars.
+#
+# KICKOFF rules (sent to players who've already RSVP'd attending/maybe):
+DEFAULT_REMINDER_MINUTES_BEFORE = env.list(
+    "DEFAULT_REMINDER_MINUTES_BEFORE", default=["1440", "720", "180", "60", "30"]
+)
+# RSVP rules (sent to players who haven't responded at all yet), in days:
+DEFAULT_RSVP_REMINDER_DAYS_BEFORE = env.list(
+    "DEFAULT_RSVP_REMINDER_DAYS_BEFORE", default=["3"]
+)
+
+REMINDER_CHECK_INTERVAL_MINUTES = env.int("REMINDER_CHECK_INTERVAL_MINUTES", default=5)
+
+# How long after a match's kickoff to nudge the coach/admin if no result has
+# been entered yet -- long enough that a normal match has plausibly finished.
+SCORE_ENTRY_REMINDER_MINUTES = env.int("SCORE_ENTRY_REMINDER_MINUTES", default=90)
+
+CELERY_BEAT_SCHEDULE = {
+    "send-event-reminders": {
+        "task": "events.tasks.send_due_reminders_task",
+        "schedule": REMINDER_CHECK_INTERVAL_MINUTES * 60,
+    },
+    "send-score-entry-reminders": {
+        "task": "events.tasks.send_score_entry_reminders_task",
+        "schedule": REMINDER_CHECK_INTERVAL_MINUTES * 60,
+    },
+}

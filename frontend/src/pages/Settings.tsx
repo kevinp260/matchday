@@ -10,6 +10,7 @@ import {
   type PreferredFoot,
 } from '../api/teams'
 import { useMyMembership } from '../hooks/useMyMembership'
+import { usePushNotifications } from '../hooks/usePushNotifications'
 import Select from '../components/Select'
 import DateInput from '../components/DateInput'
 import PageHeaderAction, { type TeamLayoutContext } from '../components/PageHeaderAction'
@@ -29,6 +30,7 @@ export default function Settings() {
   const queryClient = useQueryClient()
   const meQuery = useQuery({ queryKey: ['me'], queryFn: getMe })
   const { membership, membersQuery, isCoachOrAdmin } = useMyMembership(teamId)
+  const push = usePushNotifications()
   const positionsQuery = useQuery({ queryKey: ['positions'], queryFn: getPositions })
   const [confirmingLeave, setConfirmingLeave] = useState(false)
 
@@ -129,6 +131,47 @@ export default function Settings() {
         >
           {profileMutation.isPending ? 'Saving…' : 'Save'}
         </button>
+      </div>
+
+      <div className="inset" style={{ marginTop: 24 }}>
+        <h2>Notifications</h2>
+        <p className="label">
+          Get a push notification for new fixtures, announcements and when you're picked in a
+          squad.
+        </p>
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
+        {push.status === 'unsupported' ? (
+          <p className="label">Push notifications aren't supported in this browser.</p>
+        ) : push.status === 'ios-needs-install' ? (
+          <p className="label">
+            Add Matchday to your Home Screen first (Share → Add to Home Screen), then come back
+            here to turn notifications on.
+          </p>
+        ) : push.permission === 'denied' ? (
+          <p className="label">
+            Notifications are blocked for this site -- enable them in your browser's site
+            settings to turn this on.
+          </p>
+        ) : (
+          <>
+            <p className="label">
+              {push.subscribed
+                ? 'Notifications are on for this device.'
+                : 'Notifications are off for this device.'}
+            </p>
+            {push.error && <p className="error-text">{push.error}</p>}
+            <button
+              className={`btn ${push.subscribed ? 'btn-ghost' : 'btn-primary'}`}
+              type="button"
+              onClick={() => (push.subscribed ? push.disable() : push.enable())}
+              disabled={push.loading}
+            >
+              {push.loading ? 'Working…' : push.subscribed ? 'Turn off' : 'Turn on notifications'}
+            </button>
+          </>
+        )}
       </div>
 
       <div className="inset" style={{ marginTop: 24 }}>

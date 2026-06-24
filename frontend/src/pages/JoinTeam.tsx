@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getTeamByCode, joinTeamByCode } from '../api/teams'
 import { useRefreshSession, useSession } from '../hooks/useSession'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 import Login from './Login'
 import Signup from './Signup'
 
@@ -52,13 +53,17 @@ export default function JoinTeam() {
         onSignedUp={refreshSession}
         onSwitchToLogin={() => setMode('login')}
         intro={`Create an account to join ${teamName}.`}
-      />
+      >
+        <GoogleSignInButton onSignedIn={refreshSession} />
+      </Signup>
     ) : (
       <Login
         onLoggedIn={refreshSession}
         onSwitchToSignup={() => setMode('signup')}
         intro={`Log in to join ${teamName}.`}
-      />
+      >
+        <GoogleSignInButton onSignedIn={refreshSession} />
+      </Login>
     )
   }
 

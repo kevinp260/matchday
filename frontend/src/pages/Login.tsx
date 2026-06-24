@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { login, AuthError } from '../api/auth'
 
@@ -6,9 +6,10 @@ interface LoginProps {
   onLoggedIn: () => void
   onSwitchToSignup: () => void
   intro?: string
+  children?: ReactNode
 }
 
-export default function Login({ onLoggedIn, onSwitchToSignup, intro }: LoginProps) {
+export default function Login({ onLoggedIn, onSwitchToSignup, intro, children }: LoginProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
@@ -63,6 +64,7 @@ export default function Login({ onLoggedIn, onSwitchToSignup, intro }: LoginProp
             {mutation.isPending ? 'Logging in…' : 'Log in'}
           </button>
         </form>
+        {children}
         <p className="auth-switch">
           New here?{' '}
           <button className="btn btn-ghost" type="button" onClick={onSwitchToSignup}>

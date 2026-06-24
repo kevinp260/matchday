@@ -311,6 +311,11 @@ export default function TeamSchedule() {
                 <div className="grow">
                   <div className="t1">
                     {eventTitle(event)}
+                    {event.status === 'cancelled' && (
+                      <span className="status s-out" style={{ marginLeft: 8 }}>
+                        Cancelled
+                      </span>
+                    )}
                     {eventScore(event) && (
                       <span className="num" style={{ marginLeft: 8, color: resultColor(event) }}>
                         {eventScore(event)}

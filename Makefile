@@ -6,10 +6,12 @@ COMPOSE_PROD := docker compose -f compose.prod.yml --env-file .env.prod
 .PHONY: help up down restart logs ps \
         backend-migrate backend-makemigrations backend-shell backend-dbshell \
         backend-superuser backend-check backend-test backend-logs \
+        worker-logs beat-logs \
         frontend-install frontend-dev frontend-build frontend-lint frontend-typecheck \
         prod-up prod-down prod-restart prod-logs prod-ps \
         prod-backend-migrate prod-backend-shell prod-backend-dbshell \
-        prod-backend-superuser prod-backend-check prod-backend-logs
+        prod-backend-superuser prod-backend-check prod-backend-logs \
+        prod-worker-logs prod-beat-logs
 
 help:
 	@echo "Matchday -- most-used commands"
@@ -30,6 +32,8 @@ help:
 	@echo "  make backend-check           Django system checks"
 	@echo "  make backend-test            Run backend tests"
 	@echo "  make backend-logs            Tail backend logs only"
+	@echo "  make worker-logs             Tail celery worker logs only"
+	@echo "  make beat-logs               Tail celery beat (reminder scheduler) logs only"
 	@echo ""
 	@echo "Frontend (Vite/React, runs on the host)"
 	@echo "  make frontend-install        npm install"
@@ -52,6 +56,8 @@ help:
 	@echo "  make prod-backend-superuser  Create a Django admin superuser"
 	@echo "  make prod-backend-check      Django system checks"
 	@echo "  make prod-backend-logs       Tail backend logs only"
+	@echo "  make prod-worker-logs        Tail celery worker logs only"
+	@echo "  make prod-beat-logs          Tail celery beat (reminder scheduler) logs only"
 
 # --- Dev stack -----------------------------------------------------------
 
@@ -97,6 +103,12 @@ backend-test: up
 
 backend-logs:
 	$(COMPOSE_DEV) logs -f backend
+
+worker-logs:
+	$(COMPOSE_DEV) logs -f worker
+
+beat-logs:
+	$(COMPOSE_DEV) logs -f beat
 
 # --- Frontend (host, not containerized) -----------------------------------
 
@@ -155,3 +167,9 @@ prod-backend-check: prod-up
 
 prod-backend-logs:
 	$(COMPOSE_PROD) logs -f backend
+
+prod-worker-logs:
+	$(COMPOSE_PROD) logs -f worker
+
+prod-beat-logs:
+	$(COMPOSE_PROD) logs -f beat

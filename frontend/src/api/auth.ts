@@ -59,6 +59,25 @@ export async function login(email: string, password: string): Promise<SessionUse
   return body.data.user
 }
 
+export async function loginWithGoogle(idToken: string): Promise<SessionUser> {
+  const { body } = await request<AllauthBody<{ user: SessionUser }>>(
+    `${BASE}/auth/provider/token`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        provider: 'google',
+        process: 'login',
+        token: {
+          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+          id_token: idToken,
+        },
+      }),
+    },
+  )
+  if (body.status !== 200) throw new AuthError(body.errors ?? [])
+  return body.data.user
+}
+
 export async function logout(): Promise<void> {
   await request(`${BASE}/auth/session`, { method: 'DELETE' })
 }
