@@ -182,6 +182,21 @@ if "apple" in SOCIAL_PROVIDERS_ENABLED:
         ],
     }
 
+# Without this, a player who already has a password account and then signs
+# in with a social provider using the *same* email is left in limbo (a
+# "confirm/connect" step we don't have a UI for) instead of just being logged
+# in -- allauth treats that combination as a potential account-takeover
+# attempt by default. Safe to trust here since the providers we use (Google)
+# only ever report an email back to us once they've verified the user owns
+# it, so a verified-email match is as good a proof of identity as the
+# password reset flow already gives an attacker anyway.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+# Surfaces a one-time notice (see users.adapter.SocialAccountAdapter and
+# users.views.PasswordClearedNoticeView) when the auto-connect above just
+# wiped a player's password -- allauth does the wipe silently otherwise.
+SOCIALACCOUNT_ADAPTER = "users.adapter.SocialAccountAdapter"
+
 
 # REST framework
 

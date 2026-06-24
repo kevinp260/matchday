@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { getMe, updateMe } from '../api/me'
+import { changePassword, AuthError } from '../api/auth'
 import {
   getPositions,
   leaveTeam,
@@ -63,6 +64,32 @@ export default function Settings() {
     mutationFn: () => updateMe({ name, preferred_foot: foot }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
   })
+
+  const hasPassword = meQuery.data?.has_usable_password ?? true
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
+  const [passwordMismatch, setPasswordMismatch] = useState(false)
+
+  const passwordMutation = useMutation({
+    mutationFn: () => changePassword(newPassword, hasPassword ? currentPassword : undefined),
+    onSuccess: () => {
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmNewPassword('')
+      queryClient.invalidateQueries({ queryKey: ['me'] })
+    },
+  })
+
+  function handlePasswordSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (newPassword !== confirmNewPassword) {
+      setPasswordMismatch(true)
+      return
+    }
+    setPasswordMismatch(false)
+    passwordMutation.mutate()
+  }
 
   const teamDetailsMutation = useMutation({
     mutationFn: () =>
@@ -131,6 +158,70 @@ export default function Settings() {
         >
           {profileMutation.isPending ? 'Saving…' : 'Save'}
         </button>
+      </div>
+
+      <div className="inset" style={{ marginTop: 24 }}>
+        <h2>Password</h2>
+        <p className="label">
+          {hasPassword
+            ? 'Change the password you use to log in.'
+            : "You don't have a password yet -- you're signed in with Google. Set one if you'd also like to log in with email and password."}
+        </p>
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
+        <form onSubmit={handlePasswordSubmit}>
+          {hasPassword && (
+            <div className="field">
+              <label className="label" htmlFor="settings-current-password">
+                Current password
+              </label>
+              <input
+                id="settings-current-password"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </div>
+          )}
+          <div className="field">
+            <label className="label" htmlFor="settings-new-password">
+              {hasPassword ? 'New password' : 'Password'}
+            </label>
+            <input
+              id="settings-new-password"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="settings-confirm-password">
+              Confirm {hasPassword ? 'new password' : 'password'}
+            </label>
+            <input
+              id="settings-confirm-password"
+              type="password"
+              value={confirmNewPassword}
+              onChange={(e) => setConfirmNewPassword(e.target.value)}
+              required
+            />
+          </div>
+          {passwordMismatch && <p className="error-text">Passwords don't match.</p>}
+          {passwordMutation.isError && (
+            <p className="error-text">
+              {passwordMutation.error instanceof AuthError
+                ? passwordMutation.error.errors.map((err) => err.message).join(' ')
+                : 'Something went wrong.'}
+            </p>
+          )}
+          {passwordMutation.isSuccess && <p className="label">Saved.</p>}
+          <button className="btn btn-primary" type="submit" disabled={passwordMutation.isPending}>
+            {passwordMutation.isPending ? 'Saving…' : hasPassword ? 'Change password' : 'Set password'}
+          </button>
+        </form>
       </div>
 
       <div className="inset" style={{ marginTop: 24 }}>

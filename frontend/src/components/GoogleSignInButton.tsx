@@ -55,7 +55,13 @@ export default function GoogleSignInButton({ onSignedIn }: GoogleSignInButtonPro
         await loginWithGoogle(idToken)
         onSignedIn()
       } catch (err) {
-        setError(err instanceof AuthError ? err.errors.map((e) => e.message).join(' ') : 'Something went wrong.')
+        if (!(err instanceof AuthError)) {
+          setError('Something went wrong.')
+        } else if (err.errors.length > 0) {
+          setError(err.errors.map((e) => e.message).join(' '))
+        } else {
+          setError(err.message)
+        }
       }
     }
   })

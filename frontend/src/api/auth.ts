@@ -1,4 +1,4 @@
-import { request } from './client'
+import { call, request } from './client'
 
 const BASE = '/api/auth/browser/v1'
 
@@ -78,6 +78,33 @@ export async function loginWithGoogle(idToken: string): Promise<SessionUser> {
   return body.data.user
 }
 
+export async function changePassword(
+  newPassword: string,
+  currentPassword?: string,
+): Promise<SessionUser> {
+  const { body } = await request<AllauthBody<{ user: SessionUser }>>(
+    `${BASE}/account/password/change`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        new_password: newPassword,
+        ...(currentPassword ? { current_password: currentPassword } : {}),
+      }),
+    },
+  )
+  if (body.status !== 200) throw new AuthError(body.errors ?? [])
+  return body.data.user
+}
+
 export async function logout(): Promise<void> {
   await request(`${BASE}/auth/session`, { method: 'DELETE' })
+}
+
+// Plain DRF endpoint (not allauth headless) -- pops a one-shot session flag,
+// so this only ever returns true once per occurrence.
+export async function consumePasswordClearedNotice(): Promise<boolean> {
+  const { password_cleared } = await call<{ password_cleared: boolean }>(
+    '/api/password-cleared-notice/',
+  )
+  return password_cleared
 }
