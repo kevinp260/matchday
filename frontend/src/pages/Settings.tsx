@@ -104,6 +104,8 @@ export default function Settings() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['members', teamId] }),
   })
 
+  const [tab, setTab] = useState<'player' | 'account'>('player')
+
   const isOnlyMember = membersQuery.data?.length === 1
 
   const leaveMutation = useMutation({
@@ -122,312 +124,343 @@ export default function Settings() {
         </Link>
       </PageHeaderAction>
 
-      <div className="inset">
-        <p className="label">Your name and preferred foot, shown wherever your squad sees you.</p>
+      <div className="seg" style={{ marginTop: 8 }}>
+        <span className={tab === 'player' ? 'on' : undefined} onClick={() => setTab('player')}>
+          Player
+        </span>
+        <span className={tab === 'account' ? 'on' : undefined} onClick={() => setTab('account')}>
+          Account
+        </span>
       </div>
 
-      <div className="card" style={{ marginTop: 16 }}>
-        <div className="field">
-          <label className="label" htmlFor="settings-name">
-            Name
-          </label>
-          <input
-            id="settings-name"
-            type="text"
-            value={name}
-            onChange={(e) => setNameOverride(e.target.value)}
-          />
-        </div>
-        <div className="field">
-          <span className="label">Preferred foot</span>
-          <div className="seg">
-            {FOOT_OPTIONS.map((f) => (
-              <span key={f} className={foot === f ? 'on' : ''} onClick={() => setFootOverride(f)}>
-                {f[0].toUpperCase() + f.slice(1)}
-              </span>
-            ))}
-          </div>
-        </div>
-        {profileMutation.isError && <p className="error-text">Couldn't save changes.</p>}
-        {profileMutation.isSuccess && <p className="label">Saved.</p>}
-        <button
-          className="btn btn-primary"
-          type="button"
-          onClick={() => profileMutation.mutate()}
-          disabled={profileMutation.isPending}
-        >
-          {profileMutation.isPending ? 'Saving…' : 'Save'}
-        </button>
-      </div>
-
-      <div className="inset" style={{ marginTop: 24 }}>
-        <h2>Password</h2>
-        <p className="label">
-          {hasPassword
-            ? 'Change the password you use to log in.'
-            : "You don't have a password yet -- you're signed in with Google. Set one if you'd also like to log in with email and password."}
-        </p>
-      </div>
-
-      <div className="card" style={{ marginTop: 16 }}>
-        <form onSubmit={handlePasswordSubmit}>
-          {hasPassword && (
-            <div className="field">
-              <label className="label" htmlFor="settings-current-password">
-                Current password
-              </label>
-              <input
-                id="settings-current-password"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                required
-              />
-            </div>
-          )}
-          <div className="field">
-            <label className="label" htmlFor="settings-new-password">
-              {hasPassword ? 'New password' : 'Password'}
-            </label>
-            <input
-              id="settings-new-password"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label className="label" htmlFor="settings-confirm-password">
-              Confirm {hasPassword ? 'new password' : 'password'}
-            </label>
-            <input
-              id="settings-confirm-password"
-              type="password"
-              value={confirmNewPassword}
-              onChange={(e) => setConfirmNewPassword(e.target.value)}
-              required
-            />
-          </div>
-          {passwordMismatch && <p className="error-text">Passwords don't match.</p>}
-          {passwordMutation.isError && (
-            <p className="error-text">
-              {passwordMutation.error instanceof AuthError
-                ? passwordMutation.error.errors.map((err) => err.message).join(' ')
-                : 'Something went wrong.'}
-            </p>
-          )}
-          {passwordMutation.isSuccess && <p className="label">Saved.</p>}
-          <button className="btn btn-primary" type="submit" disabled={passwordMutation.isPending}>
-            {passwordMutation.isPending ? 'Saving…' : hasPassword ? 'Change password' : 'Set password'}
-          </button>
-        </form>
-      </div>
-
-      <div className="inset" style={{ marginTop: 24 }}>
-        <h2>Notifications</h2>
-        <p className="label">
-          Get a push notification for new fixtures, announcements and when you're picked in a
-          squad.
-        </p>
-      </div>
-
-      <div className="card" style={{ marginTop: 16 }}>
-        {push.status === 'unsupported' ? (
-          <p className="label">Push notifications aren't supported in this browser.</p>
-        ) : push.status === 'ios-needs-install' ? (
-          <p className="label">
-            Add Matchday to your Home Screen first (Share → Add to Home Screen), then come back
-            here to turn notifications on.
-          </p>
-        ) : push.permission === 'denied' ? (
-          <p className="label">
-            Notifications are blocked for this site -- enable them in your browser's site
-            settings to turn this on.
-          </p>
-        ) : (
-          <>
+      {tab === 'player' && (
+        <>
+          <div className="inset" style={{ marginTop: 24 }}>
             <p className="label">
-              {push.subscribed
-                ? 'Notifications are on for this device.'
-                : 'Notifications are off for this device.'}
+              Your name and preferred foot, shown wherever your squad sees you.
             </p>
-            {push.error && <p className="error-text">{push.error}</p>}
-            <button
-              className={`btn ${push.subscribed ? 'btn-ghost' : 'btn-primary'}`}
-              type="button"
-              onClick={() => (push.subscribed ? push.disable() : push.enable())}
-              disabled={push.loading}
-            >
-              {push.loading ? 'Working…' : push.subscribed ? 'Turn off' : 'Turn on notifications'}
-            </button>
-          </>
-        )}
-      </div>
+          </div>
 
-      <div className="inset" style={{ marginTop: 24 }}>
-        <h2>Team details</h2>
-        <p className="label">
-          Your jersey number, positions and availability for this team. Switch teams above if
-          you're on more than one.
-        </p>
-      </div>
-
-      {membersQuery.isLoading ? (
-        <p className="inset">Loading…</p>
-      ) : !membership ? (
-        <p className="inset">You're not a member of this team.</p>
-      ) : (
-        <div className="card" style={{ marginTop: 16 }}>
-          <div className="field-row">
+          <div className="card" style={{ marginTop: 16 }}>
             <div className="field">
-              <label className="label" htmlFor="settings-jersey">
-                Jersey number
+              <label className="label" htmlFor="settings-name">
+                Name
               </label>
               <input
-                id="settings-jersey"
-                type="number"
-                min={0}
-                value={jerseyNumber}
-                onChange={(e) => setJerseyOverride(e.target.value)}
+                id="settings-name"
+                type="text"
+                value={name}
+                onChange={(e) => setNameOverride(e.target.value)}
               />
             </div>
-
-            {isCoachOrAdmin && (
-              <div className="field">
-                <span className="label">Captain</span>
-                <button
-                  type="button"
-                  className={`pill captain-toggle${isCaptain ? ' sel' : ''}`}
-                  aria-pressed={isCaptain}
-                  onClick={() => setCaptainOverride(!isCaptain)}
-                >
-                  <span className="cap">C</span>
-                  Captain
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="field">
-            <span className="label">Positions (first selected is primary)</span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {(positionsQuery.data ?? []).map((p) => {
-                const idx = codes.indexOf(p.code)
-                const selected = idx !== -1
-                return (
+            <div className="field">
+              <span className="label">Preferred foot</span>
+              <div className="seg">
+                {FOOT_OPTIONS.map((f) => (
                   <span
-                    key={p.code}
-                    className={`pill${selected ? ' sel' : ''}`}
-                    onClick={() => toggleCode(p.code)}
+                    key={f}
+                    className={foot === f ? 'on' : undefined}
+                    onClick={() => setFootOverride(f)}
                   >
-                    {p.name}
-                    {selected && idx === 0 && <span className="tag">MAIN</span>}
+                    {f[0].toUpperCase() + f.slice(1)}
                   </span>
-                )
-              })}
+                ))}
+              </div>
             </div>
-          </div>
-
-          <div className="field-row">
-            <div className="field">
-              <label className="label" htmlFor="settings-availability">
-                Availability
-              </label>
-              <Select
-                id="settings-availability"
-                label="Availability"
-                value={availability}
-                onChange={(v) => setAvailabilityOverride(v as Availability)}
-                options={AVAILABILITY_SELECT_OPTIONS}
-              />
-            </div>
-
-            <div className="field">
-              <label className="label" htmlFor="settings-from">
-                Available from (optional)
-              </label>
-              <DateInput
-                id="settings-from"
-                mode="date"
-                value={availableFrom}
-                onChange={setAvailableFromOverride}
-              />
-            </div>
-          </div>
-
-          <div className="field">
-            <label className="label" htmlFor="settings-note">
-              Note (optional)
-            </label>
-            <input
-              id="settings-note"
-              type="text"
-              placeholder="e.g. back in 2 weeks"
-              value={note}
-              onChange={(e) => setNoteOverride(e.target.value)}
-            />
-          </div>
-
-          {teamDetailsMutation.isError && (
-            <p className="error-text">Couldn't save team details.</p>
-          )}
-          {teamDetailsMutation.isSuccess && <p className="label">Saved.</p>}
-          <button
-            className="btn btn-primary"
-            type="button"
-            onClick={() => teamDetailsMutation.mutate()}
-            disabled={teamDetailsMutation.isPending}
-          >
-            {teamDetailsMutation.isPending ? 'Saving…' : 'Save'}
-          </button>
-        </div>
-      )}
-
-      {membership && (
-        <div className="card" style={{ marginTop: 16 }}>
-          {!confirmingLeave ? (
+            {profileMutation.isError && <p className="error-text">Couldn't save changes.</p>}
+            {profileMutation.isSuccess && <p className="label">Saved.</p>}
             <button
-              className="btn btn-danger"
+              className="btn btn-primary"
               type="button"
-              onClick={() => setConfirmingLeave(true)}
+              onClick={() => profileMutation.mutate()}
+              disabled={profileMutation.isPending}
             >
-              Leave team
+              {profileMutation.isPending ? 'Saving…' : 'Save'}
             </button>
+          </div>
+
+          <div className="inset" style={{ marginTop: 24 }}>
+            <h2>Team details</h2>
+            <p className="label">
+              Your jersey number, positions and availability for this team. Switch teams above if
+              you're on more than one.
+            </p>
+          </div>
+
+          {membersQuery.isLoading ? (
+            <p className="inset">Loading…</p>
+          ) : !membership ? (
+            <p className="inset">You're not a member of this team.</p>
           ) : (
-            <>
-              <p style={{ margin: '0 0 12px' }}>
-                {isOnlyMember
-                  ? `You're the only member of ${teamName} -- leaving will permanently delete the team and all its history.`
-                  : `Leave ${teamName}? You'll lose access to its schedule, squad and history.`}
-              </p>
-              {leaveMutation.isError && (
-                <p className="error-text">{leaveMutation.error.message}</p>
+            <div className="card" style={{ marginTop: 16 }}>
+              <div className="field-row">
+                <div className="field">
+                  <label className="label" htmlFor="settings-jersey">
+                    Jersey number
+                  </label>
+                  <input
+                    id="settings-jersey"
+                    type="number"
+                    min={0}
+                    value={jerseyNumber}
+                    onChange={(e) => setJerseyOverride(e.target.value)}
+                  />
+                </div>
+
+                {isCoachOrAdmin && (
+                  <div className="field">
+                    <span className="label">Captain</span>
+                    <button
+                      type="button"
+                      className={`pill captain-toggle${isCaptain ? ' sel' : ''}`}
+                      aria-pressed={isCaptain}
+                      onClick={() => setCaptainOverride(!isCaptain)}
+                    >
+                      <span className="cap">C</span>
+                      Captain
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="field">
+                <span className="label">Positions (first selected is primary)</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {(positionsQuery.data ?? []).map((p) => {
+                    const idx = codes.indexOf(p.code)
+                    const selected = idx !== -1
+                    return (
+                      <span
+                        key={p.code}
+                        className={`pill${selected ? ' sel' : ''}`}
+                        onClick={() => toggleCode(p.code)}
+                      >
+                        {p.name}
+                        {selected && idx === 0 && <span className="tag">MAIN</span>}
+                      </span>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="field-row">
+                <div className="field">
+                  <label className="label" htmlFor="settings-availability">
+                    Availability
+                  </label>
+                  <Select
+                    id="settings-availability"
+                    label="Availability"
+                    value={availability}
+                    onChange={(v) => setAvailabilityOverride(v as Availability)}
+                    options={AVAILABILITY_SELECT_OPTIONS}
+                  />
+                </div>
+
+                <div className="field">
+                  <label className="label" htmlFor="settings-from">
+                    Available from (optional)
+                  </label>
+                  <DateInput
+                    id="settings-from"
+                    mode="date"
+                    value={availableFrom}
+                    onChange={setAvailableFromOverride}
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label className="label" htmlFor="settings-note">
+                  Note (optional)
+                </label>
+                <input
+                  id="settings-note"
+                  type="text"
+                  placeholder="e.g. back in 2 weeks"
+                  value={note}
+                  onChange={(e) => setNoteOverride(e.target.value)}
+                />
+              </div>
+
+              {teamDetailsMutation.isError && (
+                <p className="error-text">Couldn't save team details.</p>
               )}
-              <div className="inline-form">
+              {teamDetailsMutation.isSuccess && <p className="label">Saved.</p>}
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={() => teamDetailsMutation.mutate()}
+                disabled={teamDetailsMutation.isPending}
+              >
+                {teamDetailsMutation.isPending ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+          )}
+
+          {membership && (
+            <div className="card" style={{ marginTop: 16 }}>
+              {!confirmingLeave ? (
                 <button
                   className="btn btn-danger"
                   type="button"
-                  onClick={() => leaveMutation.mutate()}
-                  disabled={leaveMutation.isPending}
+                  onClick={() => setConfirmingLeave(true)}
                 >
-                  {leaveMutation.isPending
-                    ? 'Leaving…'
-                    : isOnlyMember
-                      ? 'Yes, delete the team'
-                      : 'Yes, leave'}
+                  Leave team
                 </button>
-                <button
-                  className="btn btn-ghost"
-                  type="button"
-                  onClick={() => setConfirmingLeave(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            </>
+              ) : (
+                <>
+                  <p style={{ margin: '0 0 12px' }}>
+                    {isOnlyMember
+                      ? `You're the only member of ${teamName} -- leaving will permanently delete the team and all its history.`
+                      : `Leave ${teamName}? You'll lose access to its schedule, squad and history.`}
+                  </p>
+                  {leaveMutation.isError && (
+                    <p className="error-text">{leaveMutation.error.message}</p>
+                  )}
+                  <div className="inline-form">
+                    <button
+                      className="btn btn-danger"
+                      type="button"
+                      onClick={() => leaveMutation.mutate()}
+                      disabled={leaveMutation.isPending}
+                    >
+                      {leaveMutation.isPending
+                        ? 'Leaving…'
+                        : isOnlyMember
+                          ? 'Yes, delete the team'
+                          : 'Yes, leave'}
+                    </button>
+                    <button
+                      className="btn btn-ghost"
+                      type="button"
+                      onClick={() => setConfirmingLeave(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           )}
-        </div>
+        </>
+      )}
+
+      {tab === 'account' && (
+        <>
+          <div className="inset" style={{ marginTop: 24 }}>
+            <h2>Password</h2>
+            <p className="label">
+              {hasPassword
+                ? 'Change the password you use to log in.'
+                : "You don't have a password yet -- you're signed in with Google. Set one if you'd also like to log in with email and password."}
+            </p>
+          </div>
+
+          <div className="card" style={{ marginTop: 16 }}>
+            <form onSubmit={handlePasswordSubmit}>
+              {hasPassword && (
+                <div className="field">
+                  <label className="label" htmlFor="settings-current-password">
+                    Current password
+                  </label>
+                  <input
+                    id="settings-current-password"
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+              <div className="field">
+                <label className="label" htmlFor="settings-new-password">
+                  {hasPassword ? 'New password' : 'Password'}
+                </label>
+                <input
+                  id="settings-new-password"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label className="label" htmlFor="settings-confirm-password">
+                  Confirm {hasPassword ? 'new password' : 'password'}
+                </label>
+                <input
+                  id="settings-confirm-password"
+                  type="password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  required
+                />
+              </div>
+              {passwordMismatch && <p className="error-text">Passwords don't match.</p>}
+              {passwordMutation.isError && (
+                <p className="error-text">
+                  {passwordMutation.error instanceof AuthError
+                    ? passwordMutation.error.errors.map((err) => err.message).join(' ')
+                    : 'Something went wrong.'}
+                </p>
+              )}
+              {passwordMutation.isSuccess && <p className="label">Saved.</p>}
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={passwordMutation.isPending}
+              >
+                {passwordMutation.isPending
+                  ? 'Saving…'
+                  : hasPassword
+                    ? 'Change password'
+                    : 'Set password'}
+              </button>
+            </form>
+          </div>
+
+          <div className="inset" style={{ marginTop: 24 }}>
+            <h2>Notifications</h2>
+            <p className="label">
+              Get a push notification for new fixtures, announcements and when you're picked in a
+              squad.
+            </p>
+          </div>
+
+          <div className="card" style={{ marginTop: 16 }}>
+            {push.status === 'unsupported' ? (
+              <p className="label">Push notifications aren't supported in this browser.</p>
+            ) : push.status === 'ios-needs-install' ? (
+              <p className="label">
+                Add Matchday to your Home Screen first (Share → Add to Home Screen), then come
+                back here to turn notifications on.
+              </p>
+            ) : push.permission === 'denied' ? (
+              <p className="label">
+                Notifications are blocked for this site -- enable them in your browser's site
+                settings to turn this on.
+              </p>
+            ) : (
+              <>
+                <p className="label">
+                  {push.subscribed
+                    ? 'Notifications are on for this device.'
+                    : 'Notifications are off for this device.'}
+                </p>
+                {push.error && <p className="error-text">{push.error}</p>}
+                <button
+                  className={`btn ${push.subscribed ? 'btn-ghost' : 'btn-primary'}`}
+                  type="button"
+                  onClick={() => (push.subscribed ? push.disable() : push.enable())}
+                  disabled={push.loading}
+                >
+                  {push.loading ? 'Working…' : push.subscribed ? 'Turn off' : 'Turn on notifications'}
+                </button>
+              </>
+            )}
+          </div>
+        </>
       )}
     </div>
   )
