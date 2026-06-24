@@ -8,6 +8,7 @@ export interface Me {
   email: string
   name: string
   preferred_foot: PreferredFoot
+  has_usable_password: boolean
 }
 
 export interface MeUpdate {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useSession } from './hooks/useSession'
+import PasswordClearedNotice from './components/PasswordClearedNotice'
 
 export default function RequireAuth({ children }: { children: ReactNode }) {
   const session = useSession()
@@ -11,5 +12,10 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
   if (!session.data) {
     return <Navigate to="/" replace />
   }
-  return <>{children}</>
+  return (
+    <>
+      <PasswordClearedNotice />
+      {children}
+    </>
+  )
 }
