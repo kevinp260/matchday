@@ -1,0 +1,64 @@
+{
+  "projectId": "cf9f4049-6885-48b2-8bda-510e4215ac18",
+  "shape": "package",
+  "pkg": "frontend",
+  "globalName": "Matchday",
+  "entry": "./frontend/src/index.ts",
+  "srcDir": "src/components",
+  "cssEntry": "src/index.css",
+  "extraEntries": [
+    "@tanstack/react-query",
+    "react-router-dom",
+    "../.design-sync/preview-support/queryClient.ts"
+  ],
+  "provider": {
+    "component": "QueryClientProvider",
+    "props": { "client": { "$ref": "previewQueryClient" } },
+    "inner": { "component": "MemoryRouter" }
+  },
+  "runtimeFontPrefixes": ["Space Grotesk", "Inter", "JetBrains Mono"],
+  "readmeHeader": ".design-sync/conventions.md",
+  "docsMap": {
+    "HomeIcon": "../.design-sync/docs-stubs/HomeIcon.md",
+    "ScheduleIcon": "../.design-sync/docs-stubs/ScheduleIcon.md",
+    "SquadIcon": "../.design-sync/docs-stubs/SquadIcon.md",
+    "TacticsIcon": "../.design-sync/docs-stubs/TacticsIcon.md",
+    "RatingsIcon": "../.design-sync/docs-stubs/RatingsIcon.md",
+    "EditIcon": "../.design-sync/docs-stubs/EditIcon.md",
+    "PlusIcon": "../.design-sync/docs-stubs/PlusIcon.md",
+    "ChevronDownIcon": "../.design-sync/docs-stubs/ChevronDownIcon.md",
+    "ChevronLeftIcon": "../.design-sync/docs-stubs/ChevronLeftIcon.md",
+    "ChevronRightIcon": "../.design-sync/docs-stubs/ChevronRightIcon.md"
+  },
+  "overrides": {
+    "Drawer": { "cardMode": "single", "viewport": "480x600" },
+    "Select": { "cardMode": "single", "primaryStory": "Default", "viewport": "480x700" },
+    "DateInput": { "cardMode": "single", "primaryStory": "DateMode", "viewport": "480x820" }
+  },
+  "libOverrides": {
+    "source-kit.mjs": "synth-entry fallback's `export *` per file never re-exports a file's default export — default-exported app components (export default function X) never reached window.Matchday without an explicit `export { default as X }` alias"
+  },
+  "dtsPropsFor": {
+    "AppHeader": "title: string;",
+    "DateInput": "value: string;\n  onChange: (value: string) => void;\n  mode?: 'date' | 'datetime';\n  id?: string;\n  placeholder?: string;",
+    "Drawer": "open: boolean;\n  onClose: () => void;\n  title: string;\n  children: React.ReactNode;",
+    "EventTimeline": "meetTime?: string | null;\n  startTime: string;\n  startLabel: string;\n  location?: string | null;",
+    "GoogleSignInButton": "onSignedIn: () => void;",
+    "PageHeaderAction": "children: React.ReactNode;",
+    "PageHeaderSubtitle": "text: string | null;",
+    "PageHeaderTitle": "text: string | null;",
+    "PasswordClearedNotice": "// takes no props",
+    "Select": "value: string;\n  onChange: (value: string) => void;\n  options: { value: string; label: string }[];\n  label?: string;\n  id?: string;\n  searchThreshold?: number;\n  customTrigger?: React.ReactNode;\n  triggerClassName?: string;",
+    "RosterRow": "membership: {\n    id: string;\n    user: { id: string; email: string; name: string; preferred_foot: '' | 'left' | 'right' | 'both' };\n    team: string;\n    role: 'player' | 'coach' | 'admin';\n    jersey_number: number | null;\n    is_captain: boolean;\n    availability: 'available' | 'injured' | 'unavailable';\n    availability_note: string;\n    available_from: string | null;\n    positions: { code: string; name: string; group: 'goalkeeper' | 'defender' | 'midfielder' | 'forward'; order: number }[];\n    joined_at: string;\n  };\n  teamId: string;\n  canEdit: boolean;\n  isCoachOrAdmin: boolean;\n  isAdmin: boolean;\n  allPositions: { id: string; code: string; name: string; group: 'goalkeeper' | 'defender' | 'midfielder' | 'forward'; sort_order: number }[];",
+    "HomeIcon": "className?: string;",
+    "ScheduleIcon": "className?: string;",
+    "SquadIcon": "className?: string;",
+    "TacticsIcon": "className?: string;",
+    "RatingsIcon": "className?: string;",
+    "EditIcon": "className?: string;",
+    "PlusIcon": "className?: string;",
+    "ChevronDownIcon": "className?: string;",
+    "ChevronLeftIcon": "className?: string;",
+    "ChevronRightIcon": "className?: string;"
+  }
+}
