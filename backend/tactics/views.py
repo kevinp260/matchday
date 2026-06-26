@@ -9,6 +9,8 @@ from notifications.services import notify_users
 from teams.models import Membership
 from teams.permissions import get_membership_or_404, require_coach_or_admin
 
+from events.services import format_event_time
+
 from .models import Lineup, LineupSlot
 from .serializers import LineupCreateSerializer, LineupSerializer, LineupSlotSerializer
 from .services import seed_lineup_slots
@@ -18,7 +20,7 @@ def _notify_selected(member: Membership, event: Event) -> None:
     notify_users(
         [member.user_id],
         title="You're in the squad",
-        body=f"{event.title or event.get_type_display()} · {event.start_time:%a %d %b, %H:%M}",
+        body=f"{event.title or event.get_type_display()} · {format_event_time(event.start_time)}",
         url=f"/teams/{event.team_id}/schedule/{event.id}/tactics",
     )
 

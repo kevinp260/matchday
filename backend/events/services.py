@@ -20,6 +20,11 @@ def describe_event(event: Event) -> str:
     return event.get_type_display()
 
 
+def format_event_time(value: datetime) -> str:
+    """Render an event timestamp in the app's local timezone."""
+    return timezone.localtime(value).strftime("%a %d %b, %H:%M")
+
+
 def generate_recurring_events(event: Event) -> list[Event]:
     """Materialize weekly occurrences from event.recurrence_rule = {"until": "<ISO date>"}.
 
@@ -107,10 +112,10 @@ def _send_reminder(event: Event, rule: ReminderRule) -> bool:
     if rule.kind == ReminderRule.Kind.RSVP:
         recipients = _recipients_no_response(event)
         title = f"RSVP needed: {describe_event(event)}"
-        body = f"Let your coach know if you can make it · {event.start_time:%a %d %b, %H:%M}"
+        body = f"Let your coach know if you can make it · {format_event_time(event.start_time)}"
     else:
         recipients = _recipients_confirmed(event)
-        body = f"{event.start_time:%a %d %b, %H:%M}"
+        body = format_event_time(event.start_time)
         if event.location:
             body += f" · {event.location}"
         title = f"Reminder: {describe_event(event)} in {_format_minutes(rule.minutes_before)}"
@@ -212,7 +217,7 @@ def send_score_entry_reminders(now: datetime | None = None) -> int:
         notify_users(
             coach_user_ids,
             title=f"Enter the result: {describe_event(event)}",
-            body=f"{event.start_time:%a %d %b, %H:%M} · still no score recorded",
+            body=f"{format_event_time(event.start_time)} · still no score recorded",
             url=f"/teams/{event.team_id}/schedule/{event.id}",
         )
         sent_count += 1
@@ -240,7 +245,7 @@ def cancel_event(event: Event) -> Event:
     else:
         recipients = _recipients_confirmed(event)
 
-    body = f"Was {event.start_time:%a %d %b, %H:%M}"
+    body = f"Was {format_event_time(event.start_time)}"
     if event.location:
         body += f" · {event.location}"
     notify_users(

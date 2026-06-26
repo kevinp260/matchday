@@ -16,7 +16,7 @@ from .serializers import (
     ResultInputSerializer,
     TeamRecordSerializer,
 )
-from .services import cancel_event, describe_event, generate_recurring_events
+from .services import cancel_event, describe_event, format_event_time, generate_recurring_events
 
 
 class TeamEventsView(generics.ListCreateAPIView):
@@ -53,7 +53,7 @@ class TeamEventsView(generics.ListCreateAPIView):
         notify_users(
             teammate_ids,
             title=f"New {event.get_type_display().lower()} scheduled",
-            body=f"{describe_event(event)} · {event.start_time:%a %d %b, %H:%M}",
+            body=f"{describe_event(event)} · {format_event_time(event.start_time)}",
             url=f"/teams/{event.team_id}/schedule/{event.id}",
         )
 
