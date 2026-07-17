@@ -468,6 +468,19 @@ textarea:focus {
     align-items: start;
     gap: 16px;
   }
+
+  /* Event detail: Attendance is almost always the tallest card, and in a
+     shared grid its row height would shove Comments far below the RSVP
+     card. Pinning Attendance to the right column (spanning every left-side
+     row) lets result/RSVP/comments stack tightly on the left; auto-placement
+     fills around it, so mobile keeps pure DOM order via the flex fallback. */
+  .event-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .event-grid .card-attendance {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
 }
 
 .tactics-layout {

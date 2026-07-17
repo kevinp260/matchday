@@ -324,7 +324,7 @@ export default function EventDetail() {
         </Drawer>
       )}
 
-      <div className="card-grid">
+      <div className="card-grid event-grid">
         {event?.type === 'match' && (
           <div className="card">
             {hasResult && !editingResult ? (
@@ -434,7 +434,7 @@ export default function EventDetail() {
           )}
         </div>
 
-        <div className="card">
+        <div className="card card-attendance">
           <h3>Attendance</h3>
           <div style={{ display: 'flex', gap: 12, margin: '12px 0' }}>
             <span className="status s-go">{counts.attending} in</span>
