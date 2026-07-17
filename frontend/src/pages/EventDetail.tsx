@@ -8,16 +8,29 @@ import {
   listAttendance,
   setMyAttendance,
   setResult,
+  updateEvent,
   type AttendanceStatus,
+  type HomeAway,
 } from '../api/events'
 import { getTeam } from '../api/teams'
 import { createComment, deleteComment, listComments } from '../api/boards'
 import EventTimeline from '../components/EventTimeline'
+import Drawer from '../components/Drawer'
+import DateInput from '../components/DateInput'
 
 const STATUS_LABEL: Record<AttendanceStatus, string> = {
   attending: 'Attending',
   maybe: 'Maybe',
   declined: "Can't make it",
+}
+
+// ISO timestamp -> the local 'YYYY-MM-DDTHH:mm' wall-clock string DateInput
+// works with (the inverse of the `new Date(value).toISOString()` done on save).
+function toLocalInputValue(iso: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 export default function EventDetail() {
@@ -30,6 +43,15 @@ export default function EventDetail() {
   const [ourScoreInput, setOurScoreInput] = useState('')
   const [opponentScoreInput, setOpponentScoreInput] = useState('')
   const [commentBody, setCommentBody] = useState('')
+
+  const [editOpen, setEditOpen] = useState(false)
+  const [editTitle, setEditTitle] = useState('')
+  const [editOpponent, setEditOpponent] = useState('')
+  const [editHomeAway, setEditHomeAway] = useState<HomeAway>('home')
+  const [editStart, setEditStart] = useState('')
+  const [editMeet, setEditMeet] = useState('')
+  const [editLocation, setEditLocation] = useState('')
+  const [editNotes, setEditNotes] = useState('')
 
   const eventQuery = useQuery({
     queryKey: ['event', eventId],
@@ -81,7 +103,38 @@ export default function EventDetail() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['comments', eventId] }),
   })
 
+  const editMutation = useMutation({
+    mutationFn: () =>
+      updateEvent(eventId as string, {
+        title: editTitle,
+        opponent: editOpponent,
+        home_away: event?.type === 'match' ? editHomeAway : undefined,
+        start_time: new Date(editStart).toISOString(),
+        meet_time: editMeet ? new Date(editMeet).toISOString() : null,
+        location: editLocation,
+        notes: editNotes,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event', eventId] })
+      queryClient.invalidateQueries({ queryKey: ['events', teamId] })
+      setEditOpen(false)
+    },
+  })
+
   const event = eventQuery.data
+
+  function openEditForm() {
+    if (!event) return
+    setEditTitle(event.title)
+    setEditOpponent(event.opponent)
+    setEditHomeAway(event.home_away || 'home')
+    setEditStart(toLocalInputValue(event.start_time))
+    setEditMeet(toLocalInputValue(event.meet_time))
+    setEditLocation(event.location)
+    setEditNotes(event.notes)
+    editMutation.reset()
+    setEditOpen(true)
+  }
 
   function openResultForm() {
     setOurScoreInput(event?.our_score?.toString() ?? '')
@@ -140,11 +193,18 @@ export default function EventDetail() {
           />
         )}
 
+        {event?.notes && <p style={{ marginTop: 10, whiteSpace: 'pre-wrap' }}>{event.notes}</p>}
+
         {event && (
-          <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+          <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Link className="btn btn-ghost" to="tactics">
               Tactics board
             </Link>
+            {isCoachOrAdmin && !isCancelled && (
+              <button className="btn btn-ghost" type="button" onClick={openEditForm}>
+                Edit details
+              </button>
+            )}
             {isCoachOrAdmin && canCancel && (
               <button
                 className="btn btn-ghost"
@@ -159,6 +219,110 @@ export default function EventDetail() {
         )}
         {cancelMutation.isError && <p className="error-text">Couldn't cancel that event.</p>}
       </div>
+
+      {isCoachOrAdmin && event && (
+        <Drawer open={editOpen} onClose={() => setEditOpen(false)} title="Edit details">
+          {event.type === 'match' ? (
+            <>
+              <div className="field">
+                <label className="label" htmlFor="edit-opponent">
+                  Opponent
+                </label>
+                <input
+                  id="edit-opponent"
+                  type="text"
+                  value={editOpponent}
+                  onChange={(e) => setEditOpponent(e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <span className="label">Home / away</span>
+                <div className="seg" role="group" aria-label="Home or away">
+                  <button
+                    type="button"
+                    className={editHomeAway === 'home' ? 'on' : undefined}
+                    aria-pressed={editHomeAway === 'home'}
+                    onClick={() => setEditHomeAway('home')}
+                  >
+                    Home
+                  </button>
+                  <button
+                    type="button"
+                    className={editHomeAway === 'away' ? 'on' : undefined}
+                    aria-pressed={editHomeAway === 'away'}
+                    onClick={() => setEditHomeAway('away')}
+                  >
+                    Away
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="field">
+              <label className="label" htmlFor="edit-title">
+                Title (optional)
+              </label>
+              <input
+                id="edit-title"
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+              />
+            </div>
+          )}
+
+          <div className="field-row">
+            <div className="field">
+              <label className="label" htmlFor="edit-start">
+                Start time
+              </label>
+              <DateInput id="edit-start" mode="datetime" value={editStart} onChange={setEditStart} />
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="edit-meet">
+                Meet time (optional)
+              </label>
+              <DateInput id="edit-meet" mode="datetime" value={editMeet} onChange={setEditMeet} />
+            </div>
+          </div>
+
+          <div className="field">
+            <label className="label" htmlFor="edit-location">
+              Location (optional)
+            </label>
+            <input
+              id="edit-location"
+              type="text"
+              value={editLocation}
+              onChange={(e) => setEditLocation(e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label className="label" htmlFor="edit-notes">
+              Notes (optional)
+            </label>
+            <textarea
+              id="edit-notes"
+              rows={3}
+              placeholder="e.g. bring both kits, meet at the car park"
+              value={editNotes}
+              onChange={(e) => setEditNotes(e.target.value)}
+            />
+          </div>
+
+          {editMutation.isError && <p className="error-text">Couldn't save those changes.</p>}
+
+          <button
+            className="btn btn-primary"
+            type="button"
+            onClick={() => editMutation.mutate()}
+            disabled={editMutation.isPending || !editStart}
+          >
+            {editMutation.isPending ? 'Saving…' : 'Save changes'}
+          </button>
+        </Drawer>
+      )}
 
       <div className="card-grid">
         {event?.type === 'match' && (

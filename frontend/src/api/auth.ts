@@ -100,6 +100,35 @@ export async function logout(): Promise<void> {
   await request(`${BASE}/auth/session`, { method: 'DELETE' })
 }
 
+// Always answers 200 for existing and unknown emails alike (anti-enumeration),
+// so a non-400 response only means "if that account exists, a mail is on its way".
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { body } = await request<AllauthBody<unknown>>(`${BASE}/auth/password/request`, {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+  if (body.status === 400) throw new AuthError(body.errors ?? [])
+}
+
+export async function resetPassword(key: string, password: string): Promise<void> {
+  const { body } = await request<AllauthBody<unknown>>(`${BASE}/auth/password/reset`, {
+    method: 'POST',
+    body: JSON.stringify({ key, password }),
+  })
+  // A successful reset deliberately leaves the user logged out, which
+  // allauth reports as 401 (here's-how-to-authenticate) -- only 400 means
+  // the key or password was actually rejected.
+  if (body.status === 400) throw new AuthError(body.errors ?? [])
+}
+
+export async function verifyEmail(key: string): Promise<void> {
+  const { body } = await request<AllauthBody<unknown>>(`${BASE}/auth/email/verify`, {
+    method: 'POST',
+    body: JSON.stringify({ key }),
+  })
+  if (body.status === 400) throw new AuthError(body.errors ?? [])
+}
+
 // Plain DRF endpoint (not allauth headless) -- pops a one-shot session flag,
 // so this only ever returns true once per occurrence.
 export async function consumePasswordClearedNotice(): Promise<boolean> {

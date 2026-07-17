@@ -38,5 +38,17 @@ class Rating(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            # The views upsert on exactly this triple; nulls_distinct=False
+            # makes the "overall" rows (attribute/event NULL) unique too, so
+            # a concurrent double-submit can't leave two truths behind.
+            models.UniqueConstraint(
+                fields=["membership", "attribute", "event"],
+                name="unique_rating_per_subject_attribute_event",
+                nulls_distinct=False,
+            )
+        ]
+
     def __str__(self):
         return f"Rating({self.membership_id}, attr={self.attribute_id}, event={self.event_id})={self.value}"

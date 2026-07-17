@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.viewsets import GenericViewSet
 
 from .models import Membership, Position, Team, generate_join_code
@@ -26,6 +27,10 @@ class TeamViewSet(
 ):
     serializer_class = TeamSerializer
     permission_classes = [IsAuthenticated, TeamMemberPermission]
+    # No scope on the viewset itself; declared so the code-endpoint actions
+    # below may override it per-action (DRF only accepts @action initkwargs
+    # for attributes that already exist on the class).
+    throttle_scope = None
 
     def get_queryset(self):
         return Team.objects.filter(memberships__user=self.request.user).distinct()
@@ -43,17 +48,29 @@ class TeamViewSet(
         team.save(update_fields=["join_code"])
         return Response(TeamSerializer(team).data)
 
+    # Both code endpoints are throttled hard: the code space (31^6) is huge
+    # relative to these rates, but without a limit nothing else slows down
+    # someone scripting guesses at team codes.
     @action(
         detail=False,
         methods=["get"],
         url_path=r"by-code/(?P<code>[^/.]+)",
         permission_classes=[AllowAny],
+        throttle_classes=[ScopedRateThrottle],
+        throttle_scope="join-code-resolve",
     )
     def by_code(self, request, code=None):
         team = get_object_or_404(Team, join_code=code.upper())
         return Response({"name": team.name})
 
-    @action(detail=False, methods=["post"], url_path="join-by-code", permission_classes=[IsAuthenticated])
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="join-by-code",
+        permission_classes=[IsAuthenticated],
+        throttle_classes=[ScopedRateThrottle],
+        throttle_scope="join-code-join",
+    )
     def join_by_code(self, request):
         code = request.data.get("code", "")
         team = get_object_or_404(Team, join_code=code.upper())

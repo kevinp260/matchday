@@ -60,6 +60,9 @@ class MembershipSerializer(serializers.ModelSerializer):
             "joined_at",
         ]
         read_only_fields = ["id", "team", "joined_at"]
+        extra_kwargs = {
+            "jersey_number": {"min_value": 0, "max_value": 99},
+        }
 
     def validate_position_codes(self, codes):
         if len(codes) != len(set(codes)):

@@ -47,5 +47,17 @@ class LineupSlot(models.Model):
     y = models.FloatField(validators=[MinValueValidator(0), MaxValueValidator(1)])
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.STARTER)
 
+    class Meta:
+        constraints = [
+            # The views check "already placed?" before writing, but only this
+            # constraint makes a player-in-two-slots impossible under
+            # concurrent edits.
+            models.UniqueConstraint(
+                fields=["lineup", "membership"],
+                condition=models.Q(membership__isnull=False),
+                name="unique_membership_per_lineup",
+            )
+        ]
+
     def __str__(self):
         return f"Slot({self.id}) {self.role} @ ({self.x:.2f},{self.y:.2f})"

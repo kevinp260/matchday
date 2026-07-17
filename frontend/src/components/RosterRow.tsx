@@ -164,14 +164,16 @@ export default function RosterRow({
                 const idx = codes.indexOf(p.code)
                 const selected = idx !== -1
                 return (
-                  <span
+                  <button
                     key={p.code}
+                    type="button"
                     className={`pill${selected ? ' sel' : ''}`}
+                    aria-pressed={selected}
                     onClick={() => toggleCode(p.code)}
                   >
                     {p.name}
                     {selected && idx === 0 && <span className="tag">MAIN</span>}
-                  </span>
+                  </button>
                 )
               })}
             </div>
