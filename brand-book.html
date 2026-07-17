@@ -3,366 +3,524 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brand book — football team manager</title>
+<title>Brand book — Matchday</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.5.0/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/* ============================================================
+   MATCHDAY — “The laws of the game”
+   One club color. Chalk lines as structure. Numbers wear shirts.
+   ============================================================ */
 :root{
-  --page:#f4f6f9; --surface:#e9edf2; --card:#ffffff;
-  --ink:#15181d; --ink-2:#565d68; --ink-3:#8b929c;
-  --line:rgba(20,24,30,.10); --line-2:rgba(20,24,30,.18);
-  --brand:#2c6fd1; --brand-strong:#1f579f; --brand-tint:#e7f0fc; --brand-on-tint:#184a8e;
-  --success:#2f8a4e; --success-tint:#e6f4ea; --success-on-tint:#1f5e34;
-  --warning:#b9770f; --warning-tint:#fbefda; --warning-on-tint:#7a4e08;
-  --danger:#c33b3b; --danger-tint:#fbe9e9; --danger-on-tint:#8e2727;
-  --pitch:#2f7d46; --pitch-tint:#e2f0e6; --pitch-on-tint:#1f6b3c;
-  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-pill:999px;
-  --display:'Space Grotesk',system-ui,sans-serif;
-  --body:'Inter',system-ui,sans-serif;
+  /* Chalk & kit */
+  --page:#f6f5f1; --surface:#edece6; --card:#ffffff;
+  /* Floodlit navy ink */
+  --ink:#12203a; --ink-2:#4c5870; --ink-3:#7f8899;
+  --line:rgba(18,32,58,.10); --line-2:rgba(18,32,58,.22);
+  /* The one club color */
+  --pitch:#166a3a; --pitch-strong:#0e5230;
+  --pitch-tint:#e1eee5; --pitch-on-tint:#115a31;
+  /* The referee's cards */
+  --yc:#e3b32a; --yc-tint:#f9efd3; --yc-on-tint:#7c5b08;
+  --rc:#cf4046; --rc-tint:#f9e6e7; --rc-on-tint:#9d2b31;
+  /* Playing surface (tactics board only) */
+  --turf:#2f7d46; --chalk-on-turf:rgba(255,255,255,.92);
+  /* The score bug is always navy — broadcast overlay, both modes */
+  --bug:#12203a; --bug-ink:#f6f5f1;
+  /* Shape */
+  --r-sm:8px; --r-md:12px; --r-lg:18px; --r-pill:999px; --chamfer:10px;
+  --stroke:2px;
+  /* Type — one family, width is the voice */
+  --font:'Archivo',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,monospace;
+  --wide:118%; --cond:66%; --semi-cond:80%;
+  /* Motion */
+  --dur-1:150ms; --dur-2:220ms;
+  --ease:cubic-bezier(.2,.7,.3,1);
+  --spring:cubic-bezier(.34,1.45,.5,1);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --page:#14161a; --surface:#1d2026; --card:#242832;
-    --ink:#e7e9ee; --ink-2:#a9afb9; --ink-3:#767d88;
-    --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.20);
-    --brand:#4a89e6; --brand-strong:#6ba0ee; --brand-tint:rgba(44,111,209,.22); --brand-on-tint:#9cc1f2;
-    --success:#52ab6e; --success-tint:rgba(47,138,78,.22); --success-on-tint:#8fd0a4;
-    --warning:#d79a3a; --warning-tint:rgba(185,119,15,.22); --warning-on-tint:#e8b15a;
-    --danger:#d96363; --danger-tint:rgba(195,59,59,.22); --danger-on-tint:#ec9a9a;
-    --pitch-tint:rgba(47,125,70,.24); --pitch-on-tint:#7bc796;
+    /* Evening game: green-cast dark, not gray */
+    --page:#0c120e; --surface:#161e18; --card:#151d17;
+    --ink:#eceee8; --ink-2:#a6b0a4; --ink-3:#7d8878;
+    --line:rgba(236,238,232,.10); --line-2:rgba(236,238,232,.22);
+    --pitch:#4dae72; --pitch-strong:#6cc78e;
+    --pitch-tint:rgba(77,174,114,.18); --pitch-on-tint:#93d8b0;
+    --yc:#e9c150; --yc-tint:rgba(233,193,80,.16); --yc-on-tint:#eed9a0;
+    --rc:#e06168; --rc-tint:rgba(224,97,104,.16); --rc-on-tint:#f0a3a7;
+    --turf:#2c6e41;
   }
 }
+
 *{box-sizing:border-box;}
-body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
 .wrap{max-width:920px;margin:0 auto;padding:0 24px 96px;}
-h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;margin:0;}
-h1{font-size:34px;line-height:1.1;}
-h2{font-size:22px;}
-h3{font-size:16px;}
+
+h1,h2,h3{font-family:var(--font);margin:0;}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;font-weight:900;font-stretch:var(--wide);letter-spacing:-.015em;}
+h2{font-size:22px;font-weight:800;font-stretch:var(--wide);letter-spacing:-.01em;}
+h3{font-size:15px;font-weight:700;letter-spacing:-.005em;}
 p{margin:0 0 14px;color:var(--ink-2);}
-.eyebrow{font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:0 0 8px;}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums;}
-section{padding:40px 0;border-top:1px solid var(--line);}
-.lead{font-size:17px;color:var(--ink-2);max-width:62ch;}
-.cover{padding:64px 0 44px;}
-.crest{width:52px;height:52px;border-radius:14px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:20px;}
+.lead{font-size:17px;max-width:62ch;}
 .meta{font-size:13px;color:var(--ink-3);}
+.eyebrow{font-size:12px;font-weight:700;font-stretch:var(--semi-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--pitch);margin:0 0 8px;}
+.num{font-stretch:var(--cond);font-weight:800;font-variant-numeric:tabular-nums;}
+.label{font-size:12px;color:var(--ink-3);margin:0 0 8px;}
+
+/* —— Signature: the chalk line ————————————————————
+   A 2px round-cap stroke, used only where a line means something:
+   section breaks (halfway line + center circle), timelines, the pitch. */
+.chalkline{display:flex;align-items:center;margin:44px 0 40px;color:var(--line-2);}
+.chalkline::before,.chalkline::after{content:"";flex:1;height:var(--stroke);border-radius:var(--r-pill);background:currentColor;}
+.chalkline i{width:14px;height:14px;border:var(--stroke) solid currentColor;border-radius:50%;margin:0 12px;flex:none;}
+section{padding:0;}
+.cover{padding:64px 0 8px;}
+
 .grid{display:grid;gap:14px;}
 .cols-2{grid-template-columns:repeat(2,1fr);}
 .cols-3{grid-template-columns:repeat(3,1fr);}
 .cols-4{grid-template-columns:repeat(4,1fr);}
-@media(max-width:680px){.cols-3,.cols-4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:680px){.cols-3,.cols-4{grid-template-columns:repeat(2,1fr);}.cols-2{grid-template-columns:1fr;}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;}
+.demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+
+/* Crest: the pitch from above */
+.crest{width:56px;height:56px;border-radius:14px;background:var(--turf);position:relative;flex:none;}
+.crest::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:var(--stroke);margin-top:-1px;border-radius:var(--r-pill);background:var(--chalk-on-turf);}
+.crest::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:var(--stroke) solid var(--chalk-on-turf);border-radius:50%;}
+.wordmark{font-size:26px;font-weight:900;font-stretch:var(--wide);letter-spacing:.01em;}
+.wordmark b{color:var(--pitch);}
+
+/* —— Swatches ———————————————————————————— */
 .swatch{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);}
 .swatch .chip{height:64px;}
 .swatch .info{padding:10px 12px;background:var(--card);}
-.swatch .name{font-size:13px;font-weight:500;color:var(--ink);}
+.swatch .name{font-size:13px;font-weight:600;color:var(--ink);}
 .swatch .hex{font-size:12px;color:var(--ink-3);font-family:var(--mono);}
 .swatch .use{font-size:11px;color:var(--ink-3);margin-top:2px;display:block;line-height:1.4;}
-.demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
-.label{font-size:12px;color:var(--ink-3);margin:0 0 8px;}
-.btn{font-family:var(--body);font-size:14px;font-weight:500;border-radius:var(--r-md);padding:10px 16px;cursor:pointer;border:1px solid transparent;min-height:44px;}
-.btn-primary{background:var(--brand);color:#fff;border-color:var(--brand);}
-.btn-secondary{background:transparent;color:var(--ink);border-color:var(--line-2);}
-.btn-ghost{background:transparent;color:var(--brand);border-color:transparent;}
-.btn-danger{background:transparent;color:var(--danger);border-color:var(--danger);}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--r-pill);border:1px solid var(--line-2);color:var(--ink-2);}
-.pill.sel{background:var(--brand-tint);color:var(--brand-on-tint);border-color:transparent;}
-.tag{font-size:10px;font-weight:600;letter-spacing:.04em;padding:1px 6px;border-radius:var(--r-pill);background:var(--brand);color:#fff;}
-.status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:5px 11px;border-radius:var(--r-pill);}
-.s-go{background:var(--success-tint);color:var(--success-on-tint);}
-.s-maybe{background:var(--warning-tint);color:var(--warning-on-tint);}
-.s-out{background:var(--danger-tint);color:var(--danger-on-tint);}
-.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:var(--r-sm);background:var(--brand-tint);color:var(--brand-on-tint);}
-.cap{width:20px;height:20px;border-radius:var(--r-pill);background:var(--warning-tint);color:var(--warning-on-tint);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
-.token{width:42px;height:42px;border-radius:var(--r-pill);background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:16px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);}
-.token.cap{border-color:var(--warning);width:42px;height:42px;font-size:16px;color:#fff;background:var(--brand);}
-.avatar{width:40px;height:40px;border-radius:var(--r-pill);background:var(--brand-tint);color:var(--brand-on-tint);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;}
-.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;}
-.row .grow{flex:1;}
-.row .t1{font-size:14px;color:var(--ink);}
-.row .t2{font-size:12px;color:var(--ink-2);}
-input[type=text],input[type=number]{font-family:var(--body);font-size:14px;width:100%;padding:10px 12px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--card);color:var(--ink);min-height:44px;}
-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-tint);}
-.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-md);overflow:hidden;}
-.seg span{font-size:13px;padding:9px 16px;color:var(--ink-2);cursor:pointer;}
-.seg span.on{background:var(--brand-tint);color:var(--brand-on-tint);font-weight:500;}
-input[type=range]{accent-color:var(--brand);width:100%;}
-.nav{display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-top:2px solid var(--pitch);border-radius:var(--r-lg);padding:10px 0;}
-.nav span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink-3);}
-.nav span.on{color:var(--pitch);}
-.nav i{font-size:21px;}
-.score{display:inline-flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 22px;}
-.score .team{font-size:14px;color:var(--ink);font-weight:500;min-width:88px;}
-.score .team.right{text-align:right;}
-.score .nums{font-family:var(--mono);font-weight:700;font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:.04em;}
-.score .nums.win{color:var(--success);}
-.score .nums.loss{color:var(--danger);}
-.form-guide{display:inline-flex;gap:6px;}
-.fg{width:22px;height:22px;border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;}
-.fg.w{background:var(--success-tint);color:var(--success-on-tint);}
-.fg.d{background:var(--surface);color:var(--ink-2);}
-.fg.l{background:var(--danger-tint);color:var(--danger-on-tint);}
+
+/* —— Type specimens ————————————————————————— */
 .type-sample{margin:0 0 4px;color:var(--ink);}
 .spec{font-size:12px;color:var(--ink-3);font-family:var(--mono);}
-.scale-row{display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);}
+.scale-row{display:flex;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;}
 .scale-row:last-child{border-bottom:0;}
-.scale-row .v{min-width:120px;}
+.scale-row .v{min-width:150px;}
+
+/* —— Buttons ———————————————————————————— */
+.btn{font-family:var(--font);font-size:14px;font-weight:600;border-radius:var(--r-md);padding:10px 18px;cursor:pointer;border:1px solid transparent;min-height:44px;display:inline-flex;align-items:center;justify-content:center;transition:transform var(--dur-1) var(--ease),background var(--dur-1) var(--ease);}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--pitch);color:#fff;}
+.btn-primary:hover{background:var(--pitch-strong);}
+@media (prefers-color-scheme:dark){.btn-primary{color:#0c120e;}}
+.btn-secondary{background:transparent;color:var(--ink);border-color:var(--line-2);}
+.btn-ghost{background:transparent;color:var(--pitch);}
+.btn-danger{background:transparent;color:var(--rc);border-color:var(--rc);}
+
+/* —— Chips, statuses, cards-of-the-referee ————————————— */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:7px 13px;border-radius:var(--r-pill);border:1px solid var(--line-2);color:var(--ink-2);background:transparent;cursor:pointer;font-family:var(--font);transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease);}
+.pill.sel{background:var(--pitch-tint);color:var(--pitch-on-tint);border-color:transparent;font-weight:600;}
+.tag{font-size:10px;font-weight:700;font-stretch:var(--semi-cond);letter-spacing:.06em;padding:1px 6px;border-radius:var(--r-pill);background:var(--pitch);color:#fff;}
+@media (prefers-color-scheme:dark){.tag{color:#0c120e;}}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:var(--r-pill);}
+.s-go{background:var(--pitch-tint);color:var(--pitch-on-tint);}
+.s-maybe{background:var(--yc-tint);color:var(--yc-on-tint);}
+.s-out{background:var(--rc-tint);color:var(--rc-on-tint);}
+.cap{width:20px;height:20px;border-radius:var(--r-pill);background:var(--yc-tint);color:var(--yc-on-tint);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none;}
+
+/* —— Inputs & segmented control ————————————————— */
+input[type=text],input[type=number]{font-family:var(--font);font-size:14px;width:100%;padding:10px 12px;border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--card);color:var(--ink);min-height:44px;}
+input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--pitch);box-shadow:0 0 0 3px var(--pitch-tint);}
+:focus-visible{outline:2px solid var(--pitch);outline-offset:2px;}
+.joincode{font-family:var(--mono);font-weight:700;font-size:22px;letter-spacing:.14em;}
+
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line-2);border-radius:var(--r-md);padding:3px;background:var(--card);}
+.seg .thumb{position:absolute;top:3px;left:3px;height:calc(100% - 6px);background:var(--pitch-tint);border-radius:9px;transition:transform var(--dur-2) var(--ease);}
+.seg.n2 .thumb{width:calc((100% - 6px)/2);}
+.seg.n3 .thumb{width:calc((100% - 6px)/3);}
+.seg label{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:86px;padding:0 16px;font-size:13px;color:var(--ink-2);cursor:pointer;transition:color var(--dur-2) var(--ease);}
+.seg input{position:absolute;opacity:0;pointer-events:none;}
+.seg input:checked+span{color:var(--pitch-on-tint);font-weight:600;}
+.seg:has(label:nth-of-type(2) input:checked) .thumb{transform:translateX(100%);}
+.seg:has(label:nth-of-type(3) input:checked) .thumb{transform:translateX(200%);}
+.seg:has(input:focus-visible){outline:2px solid var(--pitch);outline-offset:2px;}
+
+/* —— Team sheet (lists live on one surface) ————————————— */
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;}
+.srow{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line);}
+.srow:first-child{border-top:0;}
+.srow .shirt{font-stretch:var(--cond);font-weight:800;font-size:19px;min-width:30px;text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.srow .grow{flex:1;min-width:0;}
+.srow .t1{font-size:14px;font-weight:500;color:var(--ink);}
+.srow .t2{font-size:12px;color:var(--ink-2);}
+
+/* —— Score bug (broadcast overlay, one cut corner) ——————————— */
+.bug{display:inline-flex;align-items:center;gap:14px;background:var(--bug);color:var(--bug-ink);padding:12px 20px;clip-path:polygon(var(--chamfer) 0,100% 0,100% 100%,0 100%,0 var(--chamfer));}
+.bug .team{font-size:13px;font-weight:700;font-stretch:var(--semi-cond);letter-spacing:.08em;}
+.bug .nums{font-stretch:var(--cond);font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.bug .nums.win{color:#7fd6a4;}
+.bug .nums.loss{color:#f29ba0;}
+
+/* —— Form guide & timeline (chalk components) ——————————— */
+.form-guide{display:inline-flex;gap:6px;}
+.fg{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-stretch:var(--cond);font-size:12px;font-weight:800;border:var(--stroke) solid transparent;}
+.fg.w{background:var(--pitch-tint);color:var(--pitch-on-tint);}
+.fg.d{border-color:var(--line-2);color:var(--ink-2);}
+.fg.l{background:var(--rc-tint);color:var(--rc-on-tint);}
+
+.timeline{display:flex;align-items:flex-start;}
+.timeline .pt{display:flex;flex-direction:column;gap:6px;flex:none;}
+.timeline .dot{width:12px;height:12px;border-radius:50%;border:var(--stroke) solid var(--pitch);background:transparent;}
+.timeline .pt.now .dot{background:var(--pitch);}
+.timeline .pt .t{font-size:12px;color:var(--ink-2);white-space:nowrap;}
+.timeline .pt .t b{display:block;color:var(--ink);font-weight:600;}
+.timeline .link{flex:1;height:var(--stroke);border-radius:var(--r-pill);background:var(--line-2);margin:5px 10px 0;min-width:32px;}
+
+/* —— RSVP chips: the one orchestrated moment ——————————— */
+.rsvp{display:flex;gap:8px;max-width:440px;}
+.rsvp .chip{position:relative;flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--line-2);color:var(--ink-2);font-size:13px;font-weight:500;cursor:pointer;transition:flex-grow var(--dur-2) var(--spring),background var(--dur-2) var(--ease),color var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease);}
+.rsvp .chip input{position:absolute;opacity:0;pointer-events:none;}
+.rsvp .chip svg{width:16px;height:16px;flex:none;}
+.rsvp .chip svg path{stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset 260ms var(--ease) 60ms;}
+.rsvp .chip:has(input:checked){flex-grow:1.7;border-color:transparent;font-weight:600;}
+.rsvp .chip.in:has(input:checked){background:var(--pitch-tint);color:var(--pitch-on-tint);}
+.rsvp .chip.mb:has(input:checked){background:var(--yc-tint);color:var(--yc-on-tint);}
+.rsvp .chip.out:has(input:checked){background:var(--rc-tint);color:var(--rc-on-tint);}
+.rsvp .chip:has(input:checked) svg path{stroke-dashoffset:0;}
+.rsvp .chip:has(input:focus-visible){outline:2px solid var(--pitch);outline-offset:2px;}
+
+/* —— Bottom nav ———————————————————————— */
+.nav{display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 0 8px;}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink-3);position:relative;padding-bottom:6px;cursor:pointer;}
+.nav svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.nav span::after{content:"";position:absolute;bottom:0;width:16px;height:var(--stroke);border-radius:var(--r-pill);background:transparent;transition:background var(--dur-1) var(--ease);}
+.nav span.on{color:var(--pitch);font-weight:600;}
+.nav span.on::after{background:var(--pitch);}
+
+/* —— The pitch ———————————————————————— */
+.pitch{position:relative;background:var(--turf);border-radius:var(--r-lg);aspect-ratio:3/2.1;overflow:hidden;}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%;}
+.pitch svg *{stroke:var(--chalk-on-turf);stroke-width:2;fill:none;vector-effect:non-scaling-stroke;}
+.token{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--pitch-strong);color:#fff;display:flex;align-items:center;justify-content:center;font-stretch:var(--cond);font-weight:800;font-size:16px;border:var(--stroke) solid var(--chalk-on-turf);}
+@media (prefers-color-scheme:dark){.token{color:#0c120e;}}
+.token.captain{border-color:var(--yc);}
+.token.oop{border-style:dashed;}
+.token.empty{background:transparent;border-style:dashed;color:var(--chalk-on-turf);font-size:12px;}
+
+/* —— Do / don't ——————————————————————— */
 .do{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 @media(max-width:680px){.do{grid-template-columns:1fr;}}
 .do .box{border-radius:var(--r-md);padding:14px;font-size:14px;}
-.do .ok{background:var(--success-tint);color:var(--success-on-tint);border:1px solid transparent;}
-.do .no{background:var(--danger-tint);color:var(--danger-on-tint);border:1px solid transparent;}
-.do .h{font-weight:600;display:block;margin-bottom:6px;font-family:var(--display);}
-.swdot{width:36px;height:36px;border-radius:var(--r-pill);border:1px solid var(--line);}
-.pitch-demo{background:var(--pitch);border-radius:var(--r-md);height:120px;position:relative;border:1px solid rgba(255,255,255,.3);}
+.do .ok{background:var(--pitch-tint);color:var(--pitch-on-tint);}
+.do .no{background:var(--rc-tint);color:var(--rc-on-tint);}
+.do .h{font-weight:700;display:block;margin-bottom:6px;}
+
+/* —— Tokens listing ————————————————————— */
+pre.tokens{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow-x:auto;color:var(--ink-2);margin:0;}
+pre.tokens b{color:var(--pitch);font-weight:700;}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation:none !important;}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="cover">
-    <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
-      <div class="crest">M</div>
-      <div>
-        <p class="meta" style="margin:0;">Brand book · v0.1 · working title</p>
-        <p class="meta" style="margin:0;">Football team manager</p>
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:36px;">
+    <div class="crest" aria-hidden="true"></div>
+    <div>
+      <div class="wordmark">MATCHDAY<b>.</b></div>
+      <p class="meta" style="margin:0;">Brand book · v2 · July 2026</p>
+    </div>
+  </div>
+  <h1>The laws of the game.</h1>
+  <p class="lead" style="margin-top:14px;">Football already has a visual language: chalk on grass, numbers on shirts, a green pitch, a yellow card, a red card. Matchday borrows it instead of inventing one. One club color, one type family, one signature line — everything else stays quiet.</p>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ PRINCIPLES ============ -->
+<section>
+  <p class="eyebrow">Principles</p>
+  <h2 style="margin-bottom:18px;">What the look stands on</h2>
+  <div class="grid cols-3">
+    <div class="card"><h3>One club color</h3><p style="margin:6px 0 0;font-size:13px;">Pitch green is the only brand color. It means <em>go</em>, <em>in</em>, and <em>win</em> — the same thing in this sport. If everything is green, nothing is: one primary action per screen.</p></div>
+    <div class="card"><h3>The referee's palette</h3><p style="margin:6px 0 0;font-size:13px;">Status colors are the laws of the game: green plays on, yellow is a caution, red is off. Never repurpose them for anything that isn't a state.</p></div>
+    <div class="card"><h3>Numbers wear shirts</h3><p style="margin:6px 0 0;font-size:13px;">Every numeral — scores, jersey numbers, counts — is set condensed and heavy, like the back of a shirt. Numbers are content here, not chrome.</p></div>
+    <div class="card"><h3>Chalk is structure</h3><p style="margin:6px 0 0;font-size:13px;">The 2px round-cap line appears only where a line means something: a timeline, a halfway-line divider, the pitch itself. Never as decoration.</p></div>
+    <div class="card"><h3>Sheets, not boxes</h3><p style="margin:6px 0 0;font-size:13px;">Lists live on one surface with hairline rows, like a team sheet on the dressing-room door. Cards are reserved for objects: a score, a pitch, a form.</p></div>
+    <div class="card"><h3>One good moment</h3><p style="margin:6px 0 0;font-size:13px;">The motion budget is spent on RSVP — the thing players do most. Everything else moves briefly or not at all, and respects reduced motion.</p></div>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ COLOR ============ -->
+<section>
+  <p class="eyebrow">Color</p>
+  <h2 style="margin-bottom:8px;">Chalk, navy, and the cards</h2>
+  <p style="max-width:62ch;">Light mode is a 3pm kickoff: chalk-white surfaces, floodlit-navy ink. Dark mode is an evening game — surfaces go green-cast near-black, never gray, and the club green brightens like grass under floodlights.</p>
+
+  <h3 style="margin:18px 0 10px;">Foundations</h3>
+  <div class="grid cols-4">
+    <div class="swatch"><div class="chip" style="background:#f6f5f1;border-bottom:1px solid var(--line);"></div><div class="info"><div class="name">Chalk</div><div class="hex">#F6F5F1</div><span class="use">Page background. Barely warm, like kit fabric.</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#ffffff;border-bottom:1px solid var(--line);"></div><div class="info"><div class="name">Kit white</div><div class="hex">#FFFFFF</div><span class="use">Sheets and cards.</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#12203a;"></div><div class="info"><div class="name">Floodlit navy</div><div class="hex">#12203A</div><span class="use">Ink, headlines, the score bug. A navy kit, not a gray.</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#0c120e;"></div><div class="info"><div class="name">Evening pitch</div><div class="hex">#0C120E</div><span class="use">Dark-mode page. Green-cast, never neutral.</span></div></div>
+  </div>
+
+  <h3 style="margin:18px 0 10px;">The club color and the cards</h3>
+  <div class="grid cols-3">
+    <div class="swatch"><div class="chip" style="background:#166a3a;"></div><div class="info"><div class="name">Pitch green</div><div class="hex">#166A3A</div><span class="use">The brand. Actions, links, active nav, attending, wins. Dark mode: #4DAE72.</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#e3b32a;"></div><div class="info"><div class="name">Yellow card</div><div class="hex">#E3B32A</div><span class="use">Maybe, injured, cautions. Tint only — never as text on white.</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#cf4046;"></div><div class="info"><div class="name">Red card</div><div class="hex">#CF4046</div><span class="use">Declined, losses, destructive actions.</span></div></div>
+  </div>
+
+  <div class="do" style="margin-top:16px;">
+    <div class="box ok"><span class="h">Do</span>Let green carry both the brand and the positive state — in football they are the same idea. Pair every tint with its on-tint text color.</div>
+    <div class="box no"><span class="h">Don't</span>Introduce a second accent, use card colors decoratively, or ship a gray dark mode. No gradients anywhere.</div>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ TYPOGRAPHY ============ -->
+<section>
+  <p class="eyebrow">Typography</p>
+  <h2 style="margin-bottom:8px;">One family, width is the voice</h2>
+  <p style="max-width:62ch;">Everything is set in <strong>Archivo</strong>, a grotesk built for signage, loaded as a variable font with its width axis. Wide and black for headlines, normal for reading, condensed and heavy for every number — one kit in many sizes. JetBrains Mono survives only for join codes.</p>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="scale-row"><span class="v spec">Display / 34–44 · 900 · 118%</span><span class="type-sample" style="font-size:34px;font-weight:900;font-stretch:118%;letter-spacing:-.015em;line-height:1.1;">Sunday league, run properly</span></div>
+    <div class="scale-row"><span class="v spec">Title / 22 · 800 · 118%</span><span class="type-sample" style="font-size:22px;font-weight:800;font-stretch:118%;">Saturday vs Red Star Rovers</span></div>
+    <div class="scale-row"><span class="v spec">Heading / 15 · 700 · 100%</span><span class="type-sample" style="font-size:15px;font-weight:700;">Attendance</span></div>
+    <div class="scale-row"><span class="v spec">Body / 15 · 400 · 100%</span><span class="type-sample" style="font-size:15px;">Meet at the clubhouse 30 minutes before kickoff. Bring both kits.</span></div>
+    <div class="scale-row"><span class="v spec">Label / 12 · 700 · 80% · caps</span><span class="type-sample" style="font-size:12px;font-weight:700;font-stretch:80%;letter-spacing:.14em;text-transform:uppercase;color:var(--pitch);">Next fixture</span></div>
+    <div class="scale-row"><span class="v spec">Numeral / any · 800 · 66%</span><span class="type-sample num" style="font-size:34px;">3–1 &nbsp; #9 &nbsp; 14 in</span></div>
+    <div class="scale-row"><span class="v spec">Code / mono 700</span><span class="type-sample joincode">KQ7M2P</span></div>
+  </div>
+
+  <div class="do" style="margin-top:16px;">
+    <div class="box ok"><span class="h">Do</span>Set every numeral in the condensed cut — a score should look like it belongs on a shirt, not in a terminal.</div>
+    <div class="box no"><span class="h">Don't</span>Mix widths inside one line of running text, or use wide caps below 18px — width is for display and data, not paragraphs.</div>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ SPACING & SHAPE ============ -->
+<section>
+  <p class="eyebrow">Spacing &amp; shape</p>
+  <h2 style="margin-bottom:8px;">Soft surfaces, one sharp corner</h2>
+  <p style="max-width:62ch;">Radii are generous — 8, 12, 18, pill — and hairlines do the separating. The only sharp detail in the system is the score bug's cut corner, borrowed from broadcast overlays: exactly one element wears it, which is what makes it recognizable. Touch targets never drop below 44px.</p>
+  <div class="demo" style="margin-top:14px;">
+    <div style="width:72px;height:52px;background:var(--card);border:1px solid var(--line-2);border-radius:8px;display:flex;align-items:center;justify-content:center;" class="spec">8</div>
+    <div style="width:72px;height:52px;background:var(--card);border:1px solid var(--line-2);border-radius:12px;display:flex;align-items:center;justify-content:center;" class="spec">12</div>
+    <div style="width:72px;height:52px;background:var(--card);border:1px solid var(--line-2);border-radius:18px;display:flex;align-items:center;justify-content:center;" class="spec">18</div>
+    <div style="width:110px;height:52px;background:var(--card);border:1px solid var(--line-2);border-radius:999px;display:flex;align-items:center;justify-content:center;" class="spec">pill</div>
+    <div style="width:110px;height:52px;background:var(--bug);color:var(--bug-ink);clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px);display:flex;align-items:center;justify-content:center;" class="spec">bug only</div>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ COMPONENTS ============ -->
+<section>
+  <p class="eyebrow">Components</p>
+  <h2 style="margin-bottom:18px;">The kit</h2>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <p class="label">Buttons — one green action per screen</p>
+      <div class="demo">
+        <button class="btn btn-primary">Create event</button>
+        <button class="btn btn-secondary">Change format</button>
+        <button class="btn btn-ghost">View ratings</button>
+        <button class="btn btn-danger">Leave team</button>
       </div>
     </div>
-    <p class="eyebrow">Design system</p>
-    <h1>The matchday look.</h1>
-    <p class="lead" style="margin-top:14px;">A clean, flat, mobile-first system for running an amateur football team — fixtures, RSVPs, squads, tactics and ratings. Every new screen should be built from the tokens and components on this page so the product stays one coherent thing. The product name is a placeholder; swap the crest and wordmark when it's chosen.</p>
-  </header>
 
-  <section>
-    <p class="eyebrow">Principles</p>
-    <h2>What the look stands on</h2>
-    <div class="grid cols-2" style="margin-top:18px;">
-      <div class="card"><h3>Glanceable</h3><p style="margin:8px 0 0;">A player checks this between trains. The next event, their RSVP, and the result are readable in one glance — surface those, defer the rest.</p></div>
-      <div class="card"><h3>Flat and quiet</h3><p style="margin:8px 0 0;">White cards, hairline borders, generous space. No gradients, no shadows beyond a focus ring. The content is the decoration.</p></div>
-      <div class="card"><h3>From the pitch</h3><p style="margin:8px 0 0;">Jersey numbers, scorelines, form guides and the pitch itself carry the identity. Numbers are set in a mono face with tabular figures, like a scoreboard. That same green is the app's second accent — it marks navigation and the header, so moving around the app feels like stepping onto the field.</p></div>
-      <div class="card"><h3>Role-aware, never noisy</h3><p style="margin:8px 0 0;">Coaches see more controls than players. Show the right actions for the role rather than greying out what someone can't do.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <p class="eyebrow">Color</p>
-    <h2>Neutrals</h2>
-    <p>The canvas. Cards sit on the page; raised surfaces and dividers use the hairline line tokens. All tokens flip automatically in dark mode.</p>
-    <div class="grid cols-4">
-      <div class="swatch"><div class="chip" style="background:var(--page);"></div><div class="info"><span class="name">Page</span><span class="hex">--page</span><span class="use">App background</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--surface);"></div><div class="info"><span class="name">Surface</span><span class="hex">--surface</span><span class="use">Raised / secondary fills</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--card);"></div><div class="info"><span class="name">Card</span><span class="hex">--card</span><span class="use">Cards, rows, sheets</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--ink);"></div><div class="info"><span class="name">Ink</span><span class="hex">--ink</span><span class="use">Primary text</span></div></div>
-    </div>
-    <div class="grid cols-3" style="margin-top:14px;">
-      <div class="swatch"><div class="chip" style="background:var(--ink-2);"></div><div class="info"><span class="name">Ink 2</span><span class="hex">--ink-2</span><span class="use">Secondary text</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--ink-3);"></div><div class="info"><span class="name">Ink 3</span><span class="hex">--ink-3</span><span class="use">Hints, captions</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--card);border-bottom:1px solid var(--line-2);"></div><div class="info"><span class="name">Line</span><span class="hex">--line / --line-2</span><span class="use">1px borders & dividers</span></div></div>
-    </div>
-
-    <h2 style="margin-top:34px;">Brand & action</h2>
-    <p>One blue carries every primary action, link, and selected state. Use the tint for selected chips and quiet emphasis; never put plain ink on the tint — use the on-tint token.</p>
-    <div class="grid cols-3">
-      <div class="swatch"><div class="chip" style="background:var(--brand);"></div><div class="info"><span class="name">Brand</span><span class="hex">--brand</span><span class="use">Primary buttons, active nav, links</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--brand-strong);"></div><div class="info"><span class="name">Brand strong</span><span class="hex">--brand-strong</span><span class="use">Hover / pressed</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--brand-tint);"></div><div class="info"><span class="name">Brand tint</span><span class="hex">--brand-tint</span><span class="use">Selected chips, badges, avatars</span></div></div>
-    </div>
-
-    <h2 style="margin-top:34px;">Status & semantic</h2>
-    <p>RSVP and results map straight onto traffic-light semantics, reused everywhere a state needs a color: going / win = green, maybe = amber, out / loss = red. Each has a fill tint and an on-tint text token.</p>
-    <div class="grid cols-3">
-      <div class="swatch"><div class="chip" style="background:var(--success);"></div><div class="info"><span class="name">Success / going / win</span><span class="hex">--success</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--warning);"></div><div class="info"><span class="name">Warning / maybe</span><span class="hex">--warning</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--danger);"></div><div class="info"><span class="name">Danger / out / loss</span><span class="hex">--danger</span></div></div>
-    </div>
-    <div class="card" style="margin-top:16px;display:flex;align-items:center;gap:20px;">
-      <div class="pitch-demo" style="width:120px;"></div>
-      <div><span class="name" style="font-size:13px;font-weight:500;">Pitch</span> <span class="hex" style="font-family:var(--mono);font-size:12px;color:var(--ink-3);">--pitch #2f7d46</span><p style="margin:6px 0 0;font-size:13px;">A fixed green for the tactics pitch. Hardcoded in both themes — the pitch never inverts. Player tokens and white markings sit on top.</p></div>
-    </div>
-    <p style="margin-top:14px;">Pitch also carries the app's <strong>second accent</strong>, with its own tint pair like the status colors above — used in chrome that puts you inside a team (navigation, the header's accent edge), never as an RSVP or result state. Brand blue stays the only color for actions, links and selection; pitch never appears on a button.</p>
-    <div class="grid cols-3">
-      <div class="swatch"><div class="chip" style="background:var(--pitch);"></div><div class="info"><span class="name">Pitch accent</span><span class="hex">--pitch</span><span class="use">Active nav, header accent edge</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--pitch-tint);"></div><div class="info"><span class="name">Pitch tint</span><span class="hex">--pitch-tint</span><span class="use">Active nav icon/row fill</span></div></div>
-      <div class="swatch"><div class="chip" style="background:var(--pitch-on-tint);"></div><div class="info"><span class="name">Pitch on-tint</span><span class="hex">--pitch-on-tint</span><span class="use">Text/icon on pitch tint</span></div></div>
-    </div>
-  </section>
-
-  <section>
-    <p class="eyebrow">Typography</p>
-    <h2>Two faces, plus a scoreboard</h2>
-    <p>Space Grotesk for display and headings gives a sturdy, slightly technical edge that suits sport. Inter carries body and UI. JetBrains Mono with tabular figures is reserved for anything numeric — jersey numbers, scores, ratings, codes — so digits line up like a scoreboard.</p>
-    <div class="card" style="margin-top:8px;">
-      <div class="scale-row"><span class="v spec">Display · 34 / 600</span><span class="type-sample" style="font-family:var(--display);font-weight:600;font-size:30px;">vs Riverside FC</span></div>
-      <div class="scale-row"><span class="v spec">H2 · 22 / 600</span><span class="type-sample" style="font-family:var(--display);font-weight:600;font-size:22px;">Up next</span></div>
-      <div class="scale-row"><span class="v spec">H3 · 16 / 600</span><span class="type-sample" style="font-family:var(--display);font-weight:600;font-size:16px;">On the bench</span></div>
-      <div class="scale-row"><span class="v spec">Body · 15 / 400</span><span class="type-sample" style="font-size:15px;">Bring both shirts on Saturday.</span></div>
-      <div class="scale-row"><span class="v spec">Small · 13 / 400</span><span class="type-sample" style="font-size:13px;color:var(--ink-2);">Sat 21 Jun · meet 14:15</span></div>
-      <div class="scale-row"><span class="v spec">Micro · 11 / 500</span><span class="type-sample" style="font-size:11px;font-weight:500;color:var(--ink-3);">4 not responded</span></div>
-      <div class="scale-row"><span class="v spec">Numerals · mono</span><span class="num" style="font-size:26px;font-weight:700;">3 – 1 · #9 · 7.5</span></div>
-    </div>
-  </section>
-
-  <section>
-    <p class="eyebrow">Spacing & shape</p>
-    <h2>Rhythm and radius</h2>
-    <div class="grid cols-2" style="margin-top:6px;">
-      <div class="card">
-        <p class="label">Spacing scale (px)</p>
-        <p class="num" style="font-size:15px;color:var(--ink);margin:0;">4 · 8 · 12 · 16 · 24 · 32 · 48</p>
-        <p style="margin:10px 0 0;font-size:13px;">Component-internal gaps use the small end (8–12). Vertical rhythm between sections uses 16–24. Tap targets are at least 44px tall.</p>
+    <div class="card">
+      <p class="label">Statuses — the referee's cards</p>
+      <div class="demo">
+        <span class="status s-go">Attending</span>
+        <span class="status s-maybe">Maybe</span>
+        <span class="status s-out">Can't make it</span>
+        <span class="status s-maybe"><span class="cap">C</span>Captain</span>
       </div>
-      <div class="card">
-        <p class="label">Corner radius</p>
-        <div class="demo">
-          <div class="swdot" style="border-radius:var(--r-sm);"></div>
-          <div class="swdot" style="border-radius:var(--r-md);"></div>
-          <div class="swdot" style="border-radius:var(--r-lg);"></div>
-          <div class="swdot" style="border-radius:var(--r-pill);"></div>
-        </div>
-        <p style="margin:10px 0 0;font-size:13px;"><span class="num">6</span> badges · <span class="num">10</span> buttons & rows · <span class="num">14</span> cards · pill for chips, tokens, status.</p>
+      <div class="demo" style="margin-top:12px;">
+        <span class="pill">GK</span>
+        <span class="pill sel">ST <span class="tag">MAIN</span></span>
+        <span class="pill sel">LW</span>
+        <span class="pill">CM</span>
       </div>
     </div>
-  </section>
 
-  <section>
-    <p class="eyebrow">Components</p>
-    <h2>The kit</h2>
-
-    <h3 style="margin-top:18px;">Buttons</h3>
-    <p class="label">Primary for the one main action per screen; secondary for the rest; ghost for inline links; danger only for destructive, never as a primary.</p>
-    <div class="demo">
-      <button class="btn btn-primary">Save rating</button>
-      <button class="btn btn-secondary">New event</button>
-      <button class="btn btn-ghost">Manage</button>
-      <button class="btn btn-danger">Revoke link</button>
-    </div>
-
-    <h3 style="margin-top:26px;">People</h3>
-    <p class="label">Avatars use initials on the brand tint. Jersey tokens use the mono number on the brand color; the captain token carries an amber ring.</p>
-    <div class="demo">
-      <div class="avatar">LM</div>
-      <div class="token">9</div>
-      <div class="token cap" style="border-color:var(--warning);">4</div>
-      <span class="cap">C</span>
-      <span class="badge">Admin</span>
-    </div>
-
-    <h3 style="margin-top:26px;">List row</h3>
-    <p class="label">The workhorse for rosters, attendance and bench lists: avatar or token, two-line label, trailing meta and a state icon.</p>
-    <div class="row" style="margin-top:4px;">
-      <div class="avatar">TS</div>
-      <div class="grow"><div class="t1">Tomas Silva <span class="cap" style="vertical-align:middle;">C</span></div><div class="t2">Centre back</div></div>
-      <span class="pill">R</span>
-      <span class="num" style="color:var(--ink-3);">#4</span>
-      <i class="ti ti-circle-check" style="font-size:18px;color:var(--success);"></i>
-    </div>
-
-    <h3 style="margin-top:26px;">Chips & status</h3>
-    <p class="label">Position chips are pills; the selected ones fill with the tint, and the primary position carries a MAIN tag. RSVP states use the status pills.</p>
-    <div class="demo" style="margin-bottom:12px;">
-      <span class="pill sel">Left wing <span class="tag">MAIN</span></span>
-      <span class="pill sel">Striker</span>
-      <span class="pill">Centre back</span>
-      <span class="pill">Goalkeeper</span>
-    </div>
-    <div class="demo">
-      <span class="status s-go"><i class="ti ti-circle-check"></i>Going</span>
-      <span class="status s-maybe"><i class="ti ti-help-circle"></i>Maybe</span>
-      <span class="status s-out"><i class="ti ti-circle-x"></i>Can't make it</span>
-    </div>
-
-    <h3 style="margin-top:26px;">Form controls</h3>
-    <div class="grid cols-2" style="margin-top:4px;">
-      <div>
-        <p class="label">Text input</p>
-        <input type="text" value="Sam Obi">
+    <div class="card">
+      <p class="label">Segmented control — sliding thumb, real buttons</p>
+      <div class="seg n2" style="margin-bottom:12px;">
+        <span class="thumb" aria-hidden="true"></span>
+        <label><input type="radio" name="seg-when" checked><span>Upcoming</span></label>
+        <label><input type="radio" name="seg-when"><span>Past</span></label>
       </div>
-      <div>
-        <p class="label">Segmented (preferred foot)</p>
-        <div class="seg"><span>Left</span><span class="on">Right</span><span>Both</span></div>
+      <div class="seg n3">
+        <span class="thumb" aria-hidden="true"></span>
+        <label><input type="radio" name="seg-foot" checked><span>Left</span></label>
+        <label><input type="radio" name="seg-foot"><span>Right</span></label>
+        <label><input type="radio" name="seg-foot"><span>Both</span></label>
       </div>
     </div>
-    <div style="margin-top:16px;">
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>Finishing</span><span class="num" style="font-weight:600;">9</span></div>
-      <input type="range" min="1" max="10" value="9">
-      <p class="label" style="margin-top:6px;">Sliders rate coach-defined attributes; the value readout is mono.</p>
-    </div>
 
-    <h3 style="margin-top:26px;">Bottom navigation</h3>
-    <p class="label">Five destinations, fixed order. The active item is the pitch accent (see Status &amp; semantic) — navigation gets the field color, not the action color; settings lives inside Home.</p>
-    <div class="nav" style="margin-top:4px;">
-      <span class="on"><i class="ti ti-home"></i>Home</span>
-      <span><i class="ti ti-calendar"></i>Schedule</span>
-      <span><i class="ti ti-users"></i>Squad</span>
-      <span><i class="ti ti-layout-board"></i>Tactics</span>
-      <span><i class="ti ti-star"></i>Ratings</span>
+    <div class="card">
+      <p class="label">Inputs</p>
+      <input type="text" placeholder="e.g. injured, back in 2 weeks" style="margin-bottom:12px;">
+      <div class="demo"><span class="joincode">KQ7M2P</span><span class="meta">Join codes are the only mono.</span></div>
     </div>
+  </div>
 
-    <h3 style="margin-top:26px;">Header / masthead</h3>
-    <p class="label">The page title bar carries the same pitch accent as a 3px bottom edge instead of a hairline — a confident stripe of color on the one band that's on every screen, while the band itself stays a quiet neutral fill.</p>
-    <div style="margin-top:4px;background:var(--surface);border:1px solid var(--line);border-bottom:3px solid var(--pitch);border-radius:var(--r-lg);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <h2 style="margin:0;">Schedule</h2>
-        <p style="margin:2px 0 0;font-size:13px;">Riverside FC</p>
+  <p class="label" style="margin:18px 0 8px;">Team sheet — lists are one surface with hairline rows; the number wears the shirt</p>
+  <div class="sheet" style="max-width:560px;">
+    <div class="srow"><span class="shirt">1</span><div class="grow"><div class="t1">Endri Kola</div><div class="t2">Goalkeeper</div></div><span class="status s-go">Available</span></div>
+    <div class="srow"><span class="shirt">4</span><div class="grow"><div class="t1">Luka Marku <span class="cap" style="vertical-align:middle;">C</span></div><div class="t2">Centre back · Left foot</div></div><span class="status s-go">Available</span></div>
+    <div class="srow"><span class="shirt">8</span><div class="grow"><div class="t1">Ardit Hoxha</div><div class="t2">Central midfield</div></div><span class="status s-maybe">Injured</span></div>
+    <div class="srow"><span class="shirt">9</span><div class="grow"><div class="t1">Klevis Rama</div><div class="t2">Striker</div></div><span class="status s-out">Unavailable</span></div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:18px;">
+    <div class="card">
+      <p class="label">Score bug — always navy, one cut corner, numerals win or lose</p>
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;">
+        <div class="bug"><span class="team">MATCHDAY FC</span><span class="nums win">3–1</span><span class="team">RED STAR</span></div>
+        <div class="bug"><span class="team">MATCHDAY FC</span><span class="nums">2–2</span><span class="team">OLYMPIA</span></div>
+        <div class="bug"><span class="team">MATCHDAY FC</span><span class="nums loss">0–4</span><span class="team">PARTIZANI</span></div>
       </div>
-      <span class="btn btn-ghost" style="padding:8px 12px;">New event</span>
     </div>
-  </section>
-
-  <section>
-    <p class="eyebrow">Signature</p>
-    <h2>The scoreboard</h2>
-    <p>The one element to keep memorable and consistent: results and form rendered as a scoreboard, in the mono face with tabular figures. Win/draw/loss reuse the status colors. Use it on Home, on match cards, and in season summaries.</p>
-    <div class="demo" style="margin-top:8px;">
-      <div class="score">
-        <span class="team right">Eastfield Utd</span>
-        <span class="nums win">3 – 1</span>
-        <span class="team">Oakwood</span>
-      </div>
-      <div class="form-guide" style="margin-left:8px;">
+    <div class="card">
+      <p class="label">Form guide — five chalk circles, worst case included</p>
+      <div class="form-guide" style="margin-bottom:16px;">
         <span class="fg w">W</span><span class="fg w">W</span><span class="fg d">D</span><span class="fg l">L</span><span class="fg w">W</span>
       </div>
-    </div>
-  </section>
-
-  <section>
-    <p class="eyebrow">Iconography & motion</p>
-    <h2>Icons and movement</h2>
-    <div class="grid cols-2" style="margin-top:6px;">
-      <div class="card">
-        <h3>Tabler, outline</h3>
-        <p style="margin:8px 0 12px;">One icon family, outline weight only, sized 16–20px inline and 24px max. Decorative icons are hidden from screen readers; icon-only buttons get a label.</p>
-        <div class="demo" style="font-size:22px;color:var(--ink-2);">
-          <i class="ti ti-calendar"></i><i class="ti ti-users"></i><i class="ti ti-layout-board"></i><i class="ti ti-star"></i><i class="ti ti-bell"></i><i class="ti ti-map-pin"></i><i class="ti ti-link"></i><i class="ti ti-bandage"></i>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Motion</h3>
-        <p style="margin:8px 0 0;">Sparing and functional: short transitions on press and selection, a gentle slide for sheets. Nothing ambient. Everything is wrapped so it respects <span class="num" style="font-size:13px;">prefers-reduced-motion</span>.</p>
+      <p class="label">Event timeline — points on a touchline</p>
+      <div class="timeline" style="max-width:420px;">
+        <div class="pt"><span class="dot"></span><span class="t"><b>17:30</b>Meet</span></div>
+        <div class="link"></div>
+        <div class="pt now"><span class="dot"></span><span class="t"><b>18:00</b>Kickoff</span></div>
+        <div class="link"></div>
+        <div class="pt"><span class="dot" style="border-color:var(--line-2);"></span><span class="t"><b>Pitch 2</b>The Hangar</span></div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <p class="eyebrow">Voice & copy</p>
-    <h2>How the product talks</h2>
-    <p>Plain, active, sentence case. Name things by what people do, not how the system works. A button says exactly what happens and keeps that name through the flow.</p>
-    <div class="do" style="margin-top:8px;">
-      <div class="box ok"><span class="h">Do</span>"You're going · 11 in" · "Set result" · "3 players haven't responded"</div>
-      <div class="box no"><span class="h">Don't</span>"RSVP status: AFFIRMATIVE" · "Submit" · "Attendance records incomplete"</div>
-    </div>
-    <p style="margin-top:14px;">Empty states invite an action ("No events yet — create your first match"). Errors say what happened and how to fix it, without apologizing or going vague.</p>
-  </section>
+  <p class="label" style="margin:18px 0 8px;">RSVP — the one orchestrated moment: the chosen chip grows on a spring and the mark draws in like chalk. Try it.</p>
+  <div class="rsvp">
+    <label class="chip in"><input type="radio" name="rsvp" checked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4 10-10"/></svg><span>Attending</span></label>
+    <label class="chip mb"><input type="radio" name="rsvp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9m0 4v.5"/></svg><span>Maybe</span></label>
+    <label class="chip out"><input type="radio" name="rsvp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18"/></svg><span>Can't</span></label>
+  </div>
 
-  <section>
-    <p class="eyebrow">Tokens</p>
-    <h2>Use the variables</h2>
-    <p>Build against the CSS custom properties, not raw hex, so dark mode and any future rebrand are a one-file change. The full set is defined at the top of this document's stylesheet: neutrals (<span class="num" style="font-size:13px;">--page, --surface, --card, --ink, --ink-2, --ink-3, --line, --line-2</span>), brand (<span class="num" style="font-size:13px;">--brand, --brand-strong, --brand-tint, --brand-on-tint</span>), semantic (<span class="num" style="font-size:13px;">--success, --warning, --danger</span> each with <span class="num" style="font-size:13px;">-tint</span> and <span class="num" style="font-size:13px;">-on-tint</span>), <span class="num" style="font-size:13px;">--pitch</span> (plus its own <span class="num" style="font-size:13px;">-tint</span>/<span class="num" style="font-size:13px;">-on-tint</span> for chrome use), radii (<span class="num" style="font-size:13px;">--r-sm/-md/-lg/-pill</span>) and fonts (<span class="num" style="font-size:13px;">--display, --body, --mono</span>).</p>
-  </section>
+  <p class="label" style="margin:18px 0 8px;">Bottom nav — active item gets the club color and a chalk underline</p>
+  <div class="nav" style="max-width:560px;">
+    <span class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>Home</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/></svg>Schedule</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><path d="M15.4 5.6a3.2 3.2 0 1 1 1.9 5.9M16.6 14.7c2.3.4 3.6 1.8 4 4.3"/></svg>Squad</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.6"/></svg>Tactics</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg>Ratings</span>
+  </div>
+
+  <p class="label" style="margin:18px 0 8px;">The pitch — turf keeps its color in both modes; tokens are shirts: yellow ring for the captain, dashed for out of position or empty</p>
+  <div class="pitch" style="max-width:560px;">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="18" y="0" width="64" height="16"/>
+      <line x1="0" y1="99" x2="100" y2="99"/>
+      <circle cx="50" cy="99" r="14"/>
+    </svg>
+    <span class="token" style="left:50%;top:12%;">1</span>
+    <span class="token captain" style="left:26%;top:38%;">4</span>
+    <span class="token" style="left:74%;top:38%;">5</span>
+    <span class="token oop" style="left:50%;top:58%;">8</span>
+    <span class="token" style="left:30%;top:80%;">7</span>
+    <span class="token empty" style="left:70%;top:80%;">ST</span>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ SIGNATURE ============ -->
+<section>
+  <p class="eyebrow">Signature</p>
+  <h2 style="margin-bottom:8px;">The chalk line</h2>
+  <p style="max-width:62ch;">One 2px, round-capped stroke is the mark of the system. It draws the pitch, the event timeline, the halfway-line section break, the active-nav underline, and the ring of a form circle. The rules that keep it special:</p>
+  <div class="grid cols-3" style="margin-top:8px;">
+    <div class="card"><h3>Always 2px, always round</h3><p style="margin:6px 0 0;font-size:13px;">The stroke never changes weight. Icons are drawn with the same 2px round-cap stroke — the whole interface uses one piece of chalk.</p></div>
+    <div class="card"><h3>Only where a line is true</h3><p style="margin:6px 0 0;font-size:13px;">Timelines, boundaries, pitch markings. If removing the line loses no meaning, it shouldn't exist.</p></div>
+    <div class="card"><h3>Chalk on turf is white</h3><p style="margin:6px 0 0;font-size:13px;">On the pitch the line is always chalk white. On paper surfaces it takes the hairline color and stays quiet.</p></div>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ MOTION ============ -->
+<section>
+  <p class="eyebrow">Motion</p>
+  <h2 style="margin-bottom:8px;">Quiet, then one good moment</h2>
+  <p style="max-width:62ch;">Two durations: 150ms for state changes, 220ms for movement, both on a decisive ease-out. Springs are reserved for things a hand touches — the RSVP chip, dragging a token, the bottom sheet. The orchestrated moment is RSVP: chip grows, chalk mark draws in, the attendance count rolls up like an odometer. Nothing else on the screen moves while it happens. <code class="spec">prefers-reduced-motion</code> switches everything to instant.</p>
+  <div class="do">
+    <div class="box ok"><span class="h">Do</span>Animate the thing that changed, once. Scores roll digit-by-digit when a result lands; the seg thumb slides; drawers spring from the bottom edge.</div>
+    <div class="box no"><span class="h">Don't</span>Animate page transitions, stagger list entrances, or move anything the user didn't just touch.</div>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ VOICE ============ -->
+<section>
+  <p class="eyebrow">Voice &amp; copy</p>
+  <h2 style="margin-bottom:8px;">How the product talks</h2>
+  <p style="max-width:62ch;">Like a good captain: direct, warm, never corporate. Plain verbs, sentence case, football words where they're real ("kickoff", "squad", "fixture") and never where they're forced. Buttons say what happens: "Post", "Save changes", "Join Matchday FC". Errors say what went wrong and what to do next. Empty states are invitations — "No upcoming events. Create the first one." — not apologies.</p>
+  <div class="do">
+    <div class="box ok"><span class="h">Do</span>"You haven't responded to Saturday's match yet — RSVP now."</div>
+    <div class="box no"><span class="h">Don't</span>"Oops! Something went wrong processing your attendance submission."</div>
+  </div>
+</section>
+
+<div class="chalkline" aria-hidden="true"><i></i></div>
+
+<!-- ============ TOKENS ============ -->
+<section>
+  <p class="eyebrow">Tokens</p>
+  <h2 style="margin-bottom:8px;">Use the variables</h2>
+  <p style="max-width:62ch;">These are the only design decisions. Components read tokens; nothing hardcodes a hex. The same names ship in <code class="spec">frontend/src/index.css</code>.</p>
+<pre class="tokens">:root{
+  <b>/* chalk &amp; kit */</b>
+  --page:#f6f5f1;  --surface:#edece6;  --card:#ffffff;
+  --ink:#12203a;  --ink-2:#4c5870;  --ink-3:#7f8899;
+  --line:rgba(18,32,58,.10);  --line-2:rgba(18,32,58,.22);
+  <b>/* the club color */</b>
+  --pitch:#166a3a;  --pitch-strong:#0e5230;
+  --pitch-tint:#e1eee5;  --pitch-on-tint:#115a31;
+  <b>/* the referee's cards */</b>
+  --yc:#e3b32a;  --yc-tint:#f9efd3;  --yc-on-tint:#7c5b08;
+  --rc:#cf4046;  --rc-tint:#f9e6e7;  --rc-on-tint:#9d2b31;
+  <b>/* surfaces of play */</b>
+  --turf:#2f7d46;  --chalk-on-turf:rgba(255,255,255,.92);
+  --bug:#12203a;  --bug-ink:#f6f5f1;
+  <b>/* shape &amp; stroke */</b>
+  --r-sm:8px;  --r-md:12px;  --r-lg:18px;  --r-pill:999px;
+  --chamfer:10px;  --stroke:2px;
+  <b>/* type: Archivo variable, width axis */</b>
+  --font:'Archivo',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --wide:118%;  --cond:66%;  --semi-cond:80%;
+  <b>/* motion */</b>
+  --dur-1:150ms;  --dur-2:220ms;
+  --ease:cubic-bezier(.2,.7,.3,1);
+  --spring:cubic-bezier(.34,1.45,.5,1);
+}</pre>
+</section>
 
 </div>
 </body>
