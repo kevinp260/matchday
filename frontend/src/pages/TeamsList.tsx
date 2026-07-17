@@ -3,8 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import { createTeam, listTeams } from '../api/teams'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 export default function TeamsList() {
+  usePageTitle('My Teams')
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
 

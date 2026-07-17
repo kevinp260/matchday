@@ -11,6 +11,7 @@ import {
   TacticsIcon,
 } from '../components/NavIcons'
 import Select from '../components/Select'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const NAV_ITEMS: { key: string; to: string; label: string; Icon: (props: { className?: string }) => React.JSX.Element }[] = [
   { key: 'home', to: '', label: 'Home', Icon: HomeIcon },
@@ -75,6 +76,7 @@ export default function TeamLayout() {
   const teamName = teamQuery.data?.name ?? 'Team'
   const subtitle = subtitleOverride ?? teamName
   const title = titleOverride ?? PAGE_TITLES[activeKey] ?? teamName
+  usePageTitle(title === teamName ? teamName : `${title} · ${teamName}`)
 
   return (
     <div className="page-shell team-shell">

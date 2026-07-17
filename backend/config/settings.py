@@ -209,6 +209,20 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # No global user throttle -- the SPA fires bursts of parallel queries per
+    # screen and a blanket rate would punish normal use. AnonRateThrottle
+    # ignores authenticated requests, so globally it only really covers the
+    # public join-code resolver (everything else 401s), and the scoped rates
+    # below slow join-code guessing to far below anything that could
+    # enumerate the 31^6 code space.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "120/min",
+        "join-code-resolve": "30/min",
+        "join-code-join": "10/min",
+    },
 }
 
 
@@ -221,6 +235,23 @@ CSRF_TRUSTED_ORIGINS = env.list(
 )
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+
+if not DEBUG:
+    # TLS terminates at the host nginx, which must set X-Forwarded-Proto for
+    # Django to know the original request was https (deploy/nginx does).
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_REFERRER_POLICY = "same-origin"
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    # Start at a day so a misconfigured deploy doesn't lock browsers onto
+    # https for a year; raise via env once https is known-stable.
+    SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=86400)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
+        "SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False
+    )
+    # nginx already redirects http->https; flip on only if that ever moves.
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
 
 
 # Web Push (VAPID) -- see the `notifications` app. Generate a keypair with

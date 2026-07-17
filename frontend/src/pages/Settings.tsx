@@ -124,13 +124,23 @@ export default function Settings() {
         </Link>
       </PageHeaderAction>
 
-      <div className="seg" style={{ marginTop: 8 }}>
-        <span className={tab === 'player' ? 'on' : undefined} onClick={() => setTab('player')}>
+      <div className="seg" style={{ marginTop: 8 }} role="group" aria-label="Settings section">
+        <button
+          type="button"
+          className={tab === 'player' ? 'on' : undefined}
+          aria-pressed={tab === 'player'}
+          onClick={() => setTab('player')}
+        >
           Player
-        </span>
-        <span className={tab === 'account' ? 'on' : undefined} onClick={() => setTab('account')}>
+        </button>
+        <button
+          type="button"
+          className={tab === 'account' ? 'on' : undefined}
+          aria-pressed={tab === 'account'}
+          onClick={() => setTab('account')}
+        >
           Account
-        </span>
+        </button>
       </div>
 
       {tab === 'player' && (
@@ -155,15 +165,17 @@ export default function Settings() {
             </div>
             <div className="field">
               <span className="label">Preferred foot</span>
-              <div className="seg">
+              <div className="seg" role="group" aria-label="Preferred foot">
                 {FOOT_OPTIONS.map((f) => (
-                  <span
+                  <button
                     key={f}
+                    type="button"
                     className={foot === f ? 'on' : undefined}
+                    aria-pressed={foot === f}
                     onClick={() => setFootOverride(f)}
                   >
                     {f[0].toUpperCase() + f.slice(1)}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>
@@ -230,14 +242,16 @@ export default function Settings() {
                     const idx = codes.indexOf(p.code)
                     const selected = idx !== -1
                     return (
-                      <span
+                      <button
                         key={p.code}
+                        type="button"
                         className={`pill${selected ? ' sel' : ''}`}
+                        aria-pressed={selected}
                         onClick={() => toggleCode(p.code)}
                       >
                         {p.name}
                         {selected && idx === 0 && <span className="tag">MAIN</span>}
-                      </span>
+                      </button>
                     )
                   })}
                 </div>

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getTeamByCode, joinTeamByCode } from '../api/teams'
 import { useRefreshSession, useSession } from '../hooks/useSession'
+import { usePageTitle } from '../hooks/usePageTitle'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import Login from './Login'
 import Signup from './Signup'
@@ -21,6 +22,7 @@ export default function JoinTeam() {
     queryFn: () => getTeamByCode(joinCode),
     retry: false,
   })
+  usePageTitle(resolveQuery.data ? `Join ${resolveQuery.data.name}` : 'Join a team')
 
   const joinMutation = useMutation({
     mutationFn: () => joinTeamByCode(joinCode),

@@ -1,0 +1,9 @@
+# Everything behind auth is client-rendered app state -- nothing useful to
+# index there, and invite/reset links must never end up in a search index.
+User-agent: *
+Disallow: /teams
+Disallow: /join/
+Disallow: /account/
+Disallow: /forgot-password
+Disallow: /api/
+Allow: /

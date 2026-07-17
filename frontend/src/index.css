@@ -174,7 +174,8 @@ p {
 
 input[type='text'],
 input[type='email'],
-input[type='password'] {
+input[type='password'],
+textarea {
   font-family: var(--body);
   font-size: 14px;
   width: 100%;
@@ -186,7 +187,13 @@ input[type='password'] {
   min-height: 44px;
 }
 
-input:focus {
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+input:focus,
+textarea:focus {
   outline: none;
   border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--brand-tint);
@@ -958,7 +965,8 @@ input[type='number'] {
 }
 
 .seg span,
-.seg a {
+.seg a,
+.seg button {
   display: inline-flex;
   align-items: center;
   min-height: 42px; /* + the outer .seg's 2px border = 44px, matching .select/.btn exactly */
@@ -971,10 +979,24 @@ input[type='number'] {
 }
 
 .seg span.on,
-.seg a.on {
+.seg a.on,
+.seg button.on {
   background: var(--brand-tint);
   color: var(--brand-on-tint);
   font-weight: 500;
+}
+
+/* The segments and chip toggles are real buttons -- keyboard users need to
+   see where they are. Inset on .seg because its overflow: hidden would clip
+   an outside ring. */
+.seg button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .roster-row-header {

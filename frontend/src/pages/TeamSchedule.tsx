@@ -111,6 +111,7 @@ export default function TeamSchedule() {
   const [opponent, setOpponent] = useState('')
   const [homeAway, setHomeAway] = useState<HomeAway>('home')
   const [recurUntil, setRecurUntil] = useState('')
+  const [notes, setNotes] = useState('')
 
   const eventsQuery = useQuery({
     queryKey: ['events', teamId, when],
@@ -125,6 +126,7 @@ export default function TeamSchedule() {
         start_time: new Date(startTime).toISOString(),
         meet_time: meetTime ? new Date(meetTime).toISOString() : null,
         location,
+        notes,
         opponent: type === 'match' ? opponent : undefined,
         home_away: type === 'match' ? homeAway : undefined,
         recurrence_rule: type === 'training' && recurUntil ? { until: recurUntil } : null,
@@ -140,6 +142,7 @@ export default function TeamSchedule() {
       setOpponent('')
       setHomeAway('home')
       setRecurUntil('')
+      setNotes('')
     },
   })
 
@@ -172,13 +175,23 @@ export default function TeamSchedule() {
         <Drawer open={showForm} onClose={() => setShowForm(false)} title="New event">
           <div className="field">
             <span className="label">Type</span>
-            <div className="seg">
-              <span className={type === 'training' ? 'on' : undefined} onClick={() => setType('training')}>
+            <div className="seg" role="group" aria-label="Event type">
+              <button
+                type="button"
+                className={type === 'training' ? 'on' : undefined}
+                aria-pressed={type === 'training'}
+                onClick={() => setType('training')}
+              >
                 Training
-              </span>
-              <span className={type === 'match' ? 'on' : undefined} onClick={() => setType('match')}>
+              </button>
+              <button
+                type="button"
+                className={type === 'match' ? 'on' : undefined}
+                aria-pressed={type === 'match'}
+                onClick={() => setType('match')}
+              >
                 Match
-              </span>
+              </button>
             </div>
           </div>
 
@@ -211,13 +224,23 @@ export default function TeamSchedule() {
               </div>
               <div className="field">
                 <span className="label">Home / away</span>
-                <div className="seg">
-                  <span className={homeAway === 'home' ? 'on' : undefined} onClick={() => setHomeAway('home')}>
+                <div className="seg" role="group" aria-label="Home or away">
+                  <button
+                    type="button"
+                    className={homeAway === 'home' ? 'on' : undefined}
+                    aria-pressed={homeAway === 'home'}
+                    onClick={() => setHomeAway('home')}
+                  >
                     Home
-                  </span>
-                  <span className={homeAway === 'away' ? 'on' : undefined} onClick={() => setHomeAway('away')}>
+                  </button>
+                  <button
+                    type="button"
+                    className={homeAway === 'away' ? 'on' : undefined}
+                    aria-pressed={homeAway === 'away'}
+                    onClick={() => setHomeAway('away')}
+                  >
                     Away
-                  </span>
+                  </button>
                 </div>
               </div>
             </>
@@ -256,6 +279,19 @@ export default function TeamSchedule() {
             />
           </div>
 
+          <div className="field">
+            <label className="label" htmlFor="event-notes">
+              Notes (optional)
+            </label>
+            <textarea
+              id="event-notes"
+              rows={3}
+              placeholder="e.g. bring both kits, meet at the car park"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+
           {type === 'training' && (
             <div className="field">
               <label className="label" htmlFor="event-recur">
@@ -279,13 +315,23 @@ export default function TeamSchedule() {
       )}
 
       <div className="inset" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-        <div className="seg">
-          <span className={when === 'upcoming' ? 'on' : undefined} onClick={() => setWhen('upcoming')}>
+        <div className="seg" role="group" aria-label="Upcoming or past events">
+          <button
+            type="button"
+            className={when === 'upcoming' ? 'on' : undefined}
+            aria-pressed={when === 'upcoming'}
+            onClick={() => setWhen('upcoming')}
+          >
             Upcoming
-          </span>
-          <span className={when === 'past' ? 'on' : undefined} onClick={() => setWhen('past')}>
+          </button>
+          <button
+            type="button"
+            className={when === 'past' ? 'on' : undefined}
+            aria-pressed={when === 'past'}
+            onClick={() => setWhen('past')}
+          >
             Past
-          </span>
+          </button>
         </div>
 
         {when === 'upcoming' && (
