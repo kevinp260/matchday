@@ -12,6 +12,11 @@ import {
 } from '../api/teams'
 import { useMyMembership } from '../hooks/useMyMembership'
 import { usePushNotifications } from '../hooks/usePushNotifications'
+import {
+  getNotificationPreferences,
+  setNotificationPreference,
+  type NotificationPreference,
+} from '../api/push'
 import Select from '../components/Select'
 import DateInput from '../components/DateInput'
 import PageHeaderAction, { type TeamLayoutContext } from '../components/PageHeaderAction'
@@ -32,6 +37,19 @@ export default function Settings() {
   const meQuery = useQuery({ queryKey: ['me'], queryFn: getMe })
   const { membership, membersQuery, isCoachOrAdmin } = useMyMembership(teamId)
   const push = usePushNotifications()
+  const preferencesQuery = useQuery({
+    queryKey: ['notification-preferences'],
+    queryFn: getNotificationPreferences,
+  })
+  const preferenceMutation = useMutation({
+    mutationFn: ({ type, enabled }: { type: string; enabled: boolean }) =>
+      setNotificationPreference(type, enabled),
+    onSuccess: (data) => queryClient.setQueryData(['notification-preferences'], data),
+  })
+  // The built-in test type is always on and not worth a switch.
+  const notificationTypes = (preferencesQuery.data?.results ?? []).filter(
+    (row: NotificationPreference) => !row.required && 'push' in row.channels,
+  )
   const positionsQuery = useQuery({ queryKey: ['positions'], queryFn: getPositions })
   const [confirmingLeave, setConfirmingLeave] = useState(false)
 
@@ -437,8 +455,8 @@ export default function Settings() {
           <div className="inset" style={{ marginTop: 24 }}>
             <h2>Notifications</h2>
             <p className="label">
-              Get a push notification for new fixtures, announcements and when you're picked in a
-              squad.
+              Get push notifications for new fixtures, reminders before kick-off, announcements and
+              when you're picked in a squad.
             </p>
           </div>
 
@@ -463,17 +481,64 @@ export default function Settings() {
                     : 'Notifications are off for this device.'}
                 </p>
                 {push.error && <p className="error-text">{push.error}</p>}
-                <button
-                  className={`btn ${push.subscribed ? 'btn-ghost' : 'btn-primary'}`}
-                  type="button"
-                  onClick={() => (push.subscribed ? push.disable() : push.enable())}
-                  disabled={push.loading}
-                >
-                  {push.loading ? 'Working…' : push.subscribed ? 'Turn off' : 'Turn on notifications'}
-                </button>
+                {push.testMessage && <p className="label">{push.testMessage}</p>}
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <button
+                    className={`btn ${push.subscribed ? 'btn-ghost' : 'btn-primary'}`}
+                    type="button"
+                    onClick={() => (push.subscribed ? push.disable() : push.enable())}
+                    disabled={push.loading}
+                  >
+                    {push.loading
+                      ? 'Working…'
+                      : push.subscribed
+                        ? 'Turn off'
+                        : 'Turn on notifications'}
+                  </button>
+                  {push.subscribed && (
+                    <button
+                      className="btn btn-ghost"
+                      type="button"
+                      onClick={() => push.sendTest()}
+                      disabled={push.loading}
+                    >
+                      Send a test
+                    </button>
+                  )}
+                </div>
               </>
             )}
           </div>
+
+          {notificationTypes.length > 0 && (
+            <>
+              <div className="inset" style={{ marginTop: 16 }}>
+                <p className="label">
+                  Choose what to be notified about. This applies to all your devices.
+                </p>
+              </div>
+              <div className="list-stack">
+                {notificationTypes.map((row) => (
+                  <label key={row.type} className="row" style={{ cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={row.channels.push}
+                      disabled={preferenceMutation.isPending}
+                      onChange={(e) =>
+                        preferenceMutation.mutate({ type: row.type, enabled: e.target.checked })
+                      }
+                    />
+                    <span className="grow t1">{row.description || row.type}</span>
+                  </label>
+                ))}
+              </div>
+              {preferenceMutation.isError && (
+                <p className="error-text inset" style={{ marginTop: 8 }}>
+                  Couldn't save that change.
+                </p>
+              )}
+            </>
+          )}
         </>
       )}
     </div>

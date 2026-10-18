@@ -31,19 +31,12 @@ services:
       db:
         condition: service_healthy
 
-  redis:
-    image: redis:7-alpine
-    container_name: matchday-dev-redis
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  worker:
+  # Sends queued push notifications (kvn-notify), checking every few seconds.
+  notify-worker:
     build: ./backend
-    container_name: matchday-dev-worker
-    command: celery -A config worker -l info
+    container_name: matchday-dev-notify-worker
+    command: python manage.py notify_worker
+    restart: unless-stopped
     env_file:
       - .env
     environment:
@@ -53,13 +46,14 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      redis:
-        condition: service_healthy
 
-  beat:
+  # Queues event reminders and "enter the result" nudges every
+  # REMINDER_CHECK_INTERVAL_MINUTES; notify-worker then sends them.
+  reminders:
     build: ./backend
-    container_name: matchday-dev-beat
-    command: celery -A config beat -l info
+    container_name: matchday-dev-reminders
+    command: python manage.py run_reminders
+    restart: unless-stopped
     env_file:
       - .env
     environment:
@@ -68,8 +62,6 @@ services:
       - ./backend:/app
     depends_on:
       db:
-        condition: service_healthy
-      redis:
         condition: service_healthy
 
 volumes:

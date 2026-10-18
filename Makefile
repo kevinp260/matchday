@@ -22,7 +22,7 @@ help:
 	@echo ""
 	@echo "Every target takes ENV=dev (default) or ENV=prod, e.g. make up ENV=prod"
 	@echo ""
-	@echo "Stack (db + redis + backend + worker + beat, +frontend in prod)"
+	@echo "Stack (db + backend + notify-worker + reminders, +frontend in prod)"
 	@echo "  make build                   Build images"
 	@echo "  make up                      Build and start the stack"
 	@echo "  make down                    Stop and remove the stack"
@@ -44,8 +44,10 @@ help:
 build:
 	$(COMPOSE) build
 
+# --remove-orphans: also stops containers a compose change removed (e.g. the
+# old Celery/Redis ones), instead of leaving them running.
 up:
-	$(COMPOSE) up -d --build
+	$(COMPOSE) up -d --build --remove-orphans
 
 down:
 	$(COMPOSE) down

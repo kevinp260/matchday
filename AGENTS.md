@@ -163,3 +163,4 @@ Resource-oriented, all under `/api`, all team-scoped where relevant.
 - Multi-team per user; UI scopes to a current team with a switcher; screens are role-aware.
 - Invites are reusable objects with role, expiry, use count, and revoke; role is fixed by the invite.
 - Auth via allauth (headless), social-ready, custom user model from the first migration.
+- Push notifications via **kvn-notify** (https://kevinp260.github.io/kvn-notify/), in `worker` dispatch mode: every notification type is declared in `backend/notifications/notification_types.py` and sent with `notify(users, "<type>", context)`; users switch types on/off in Settings. Background work runs in two plain loop containers, no Celery or Redis: `notify-worker` (`manage.py notify_worker`, sends queued pushes with retries) and `reminders` (`manage.py run_reminders`, queues event reminders and result nudges every `REMINDER_CHECK_INTERVAL_MINUTES`).
