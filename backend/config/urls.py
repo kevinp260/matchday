@@ -1,6 +1,11 @@
 from django.contrib import admin
 from django.urls import include, path
 
+from users.admin_login import RateLimitedAdminAuthenticationForm
+
+# Wrong admin passwords count towards the same limits as the app's login.
+admin.site.login_form = RateLimitedAdminAuthenticationForm
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     # JSON API, consumed by the SPA / future mobile app.
