@@ -1,10 +1,11 @@
 from datetime import date, datetime, timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from kvn_notify import notify
 
-from notifications.services import notify_users
 from teams.models import Membership
 
 from .models import Attendance, Event, ReminderRule, SentReminder
@@ -23,6 +24,24 @@ def describe_event(event: Event) -> str:
 def format_event_time(value: datetime) -> str:
     """Render an event timestamp in the app's local timezone."""
     return timezone.localtime(value).strftime("%a %d %b, %H:%M")
+
+
+def notification_context(event: Event) -> dict:
+    """The values the event notification types (notifications/notification_types.py) fill in."""
+    when = format_event_time(event.start_time)
+    return {
+        "team_id": event.team_id,
+        "event_id": event.id,
+        "event_name": describe_event(event),
+        "event_type": event.get_type_display().lower(),
+        "when": when,
+        "when_and_where": f"{when} · {event.location}" if event.location else when,
+    }
+
+
+def users_with_ids(user_ids):
+    """kvn-notify sends to users, not ids."""
+    return get_user_model().objects.filter(pk__in=user_ids)
 
 
 def generate_recurring_events(event: Event) -> list[Event]:
@@ -109,22 +128,20 @@ def _send_reminder(event: Event, rule: ReminderRule) -> bool:
     except IntegrityError:
         return False
 
+    context = notification_context(event)
     if rule.kind == ReminderRule.Kind.RSVP:
         recipients = _recipients_no_response(event)
-        title = f"RSVP needed: {describe_event(event)}"
-        body = f"Let your coach know if you can make it · {format_event_time(event.start_time)}"
+        type_key = "event.rsvp_reminder"
     else:
         recipients = _recipients_confirmed(event)
-        body = format_event_time(event.start_time)
-        if event.location:
-            body += f" · {event.location}"
-        title = f"Reminder: {describe_event(event)} in {_format_minutes(rule.minutes_before)}"
+        type_key = "event.reminder"
+        context["lead_time"] = _format_minutes(rule.minutes_before)
 
-    notify_users(
-        recipients,
-        title=title,
-        body=body,
-        url=f"/teams/{event.team_id}/schedule/{event.id}",
+    notify(
+        users_with_ids(recipients),
+        type_key,
+        context,
+        dedupe_key=f"reminder:{event.id}:{rule.id}",
     )
     return True
 
@@ -136,7 +153,7 @@ def _send_due_reminders_for_kind(kind: str, now: datetime) -> int:
     starting (and hasn't started yet) -- no separate time-window bookkeeping
     is needed because SentReminder already records exactly which (event,
     rule) pairs have fired, so this is naturally idempotent and tolerant of
-    missed/delayed Celery Beat ticks.
+    missed/delayed runs of the reminders loop.
 
     An event can have several rules of the same kind go "due" at once --
     e.g. one created with only an hour's notice is simultaneously within the
@@ -214,11 +231,11 @@ def send_score_entry_reminders(now: datetime | None = None) -> int:
         coach_user_ids = Membership.objects.filter(
             team_id=event.team_id, role__in=[Membership.Role.COACH, Membership.Role.ADMIN]
         ).values_list("user_id", flat=True)
-        notify_users(
-            coach_user_ids,
-            title=f"Enter the result: {describe_event(event)}",
-            body=f"{format_event_time(event.start_time)} · still no score recorded",
-            url=f"/teams/{event.team_id}/schedule/{event.id}",
+        notify(
+            users_with_ids(coach_user_ids),
+            "event.result_needed",
+            notification_context(event),
+            dedupe_key=f"result-needed:{event.id}",
         )
         sent_count += 1
     return sent_count
@@ -245,13 +262,10 @@ def cancel_event(event: Event) -> Event:
     else:
         recipients = _recipients_confirmed(event)
 
-    body = f"Was {format_event_time(event.start_time)}"
-    if event.location:
-        body += f" · {event.location}"
-    notify_users(
-        recipients,
-        title=f"Cancelled: {describe_event(event)}",
-        body=body,
-        url=f"/teams/{event.team_id}/schedule/{event.id}",
+    notify(
+        users_with_ids(recipients),
+        "event.cancelled",
+        notification_context(event),
+        dedupe_key=f"cancelled:{event.id}",
     )
     return event

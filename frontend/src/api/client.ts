@@ -43,6 +43,10 @@ function extractErrorMessage(status: number, body: unknown): string {
     const detail = (body as { detail: unknown }).detail
     return Array.isArray(detail) ? String(detail[0]) : String(detail)
   }
+  // kvn-notify's endpoints (/api/notify/) answer errors as {"error": "msg"}.
+  if (body && typeof body === 'object' && 'error' in body) {
+    return String((body as { error: unknown }).error)
+  }
   return `Request failed (${status})`
 }
 

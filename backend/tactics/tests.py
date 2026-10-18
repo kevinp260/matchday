@@ -1,5 +1,4 @@
 from django.db import IntegrityError, transaction
-from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -14,7 +13,6 @@ def make_user(email):
     return User.objects.create_user(email=email, password="pass12345")
 
 
-@override_settings(VAPID_PRIVATE_KEY="")
 class LineupApiTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
