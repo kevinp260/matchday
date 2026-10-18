@@ -1,8 +1,9 @@
 from django.shortcuts import get_object_or_404
+from kvn_notify import notify
 from rest_framework import generics
 
 from events.models import Event
-from notifications.services import notify_users
+from events.services import users_with_ids
 from teams.models import Membership
 from teams.permissions import get_membership_or_404, is_coach_or_admin, require_coach_or_admin
 
@@ -32,11 +33,10 @@ class TeamAnnouncementsView(generics.ListCreateAPIView):
             .exclude(id=membership.id)
             .values_list("user_id", flat=True)
         )
-        notify_users(
-            teammate_ids,
-            title="New announcement",
-            body=announcement.body[:120],
-            url=f"/teams/{self.kwargs['team_id']}",
+        notify(
+            users_with_ids(teammate_ids),
+            "announcement.posted",
+            {"team_id": self.kwargs["team_id"], "text": announcement.body[:120]},
         )
 
 

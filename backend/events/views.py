@@ -1,11 +1,11 @@
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from kvn_notify import notify
 from rest_framework import generics, serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from notifications.services import notify_users
 from teams.models import Membership
 from teams.permissions import get_membership_or_404, require_coach_or_admin
 
@@ -16,7 +16,12 @@ from .serializers import (
     ResultInputSerializer,
     TeamRecordSerializer,
 )
-from .services import cancel_event, describe_event, format_event_time, generate_recurring_events
+from .services import (
+    cancel_event,
+    generate_recurring_events,
+    notification_context,
+    users_with_ids,
+)
 
 
 class TeamEventsView(generics.ListCreateAPIView):
@@ -50,12 +55,7 @@ class TeamEventsView(generics.ListCreateAPIView):
             .exclude(id=membership.id)
             .values_list("user_id", flat=True)
         )
-        notify_users(
-            teammate_ids,
-            title=f"New {event.get_type_display().lower()} scheduled",
-            body=f"{describe_event(event)} · {format_event_time(event.start_time)}",
-            url=f"/teams/{event.team_id}/schedule/{event.id}",
-        )
+        notify(users_with_ids(teammate_ids), "event.created", notification_context(event))
 
 
 class EventDetailView(generics.RetrieveUpdateAPIView):
