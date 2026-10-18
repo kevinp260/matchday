@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "ratings",
     "boards",
     "notifications",
+    "kvn_notify",
 ]
 
 if SOCIAL_PROVIDERS_ENABLED:
@@ -121,7 +122,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "en-us"
 # App-local wall clock used anywhere the backend renders human-facing event
-# times (push notifications, admin, Celery schedules). Override per deploy.
+# times (push notifications, admin, reminder schedules). Override per deploy.
 TIME_ZONE = env("TIME_ZONE", default="Europe/Tirane")
 USE_I18N = True
 USE_TZ = True
@@ -254,24 +255,32 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
 
 
-# Web Push (VAPID) -- see the `notifications` app. Generate a keypair with
-# `python manage.py generate_vapid_keys`. Rotating these invalidates every
-# existing subscription instantly, so don't do it casually once there are
-# real subscribers.
+# Push notifications are sent by kvn-notify (https://kevinp260.github.io/kvn-notify/).
+# Matchday's notification types are in notifications/notification_types.py.
+#
+# VAPID keys: generate a pair with `python manage.py notify_vapid_keys`.
+# Rotating them invalidates every existing subscription instantly, so don't do
+# it casually once there are real subscribers.
 VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", default="")
 VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", default="")
 VAPID_CLAIMS_SUB = env("VAPID_CLAIMS_SUB", default="mailto:admin@example.com")
 
+KVN_NOTIFY = {
+    "VAPID_PUBLIC_KEY": VAPID_PUBLIC_KEY,
+    "VAPID_PRIVATE_KEY": VAPID_PRIVATE_KEY,
+    "VAPID_SUBJECT": VAPID_CLAIMS_SUB,
+    # Served by the frontend container, so plain URLs rather than Django static files.
+    "ICON": "/icons/icon-192.png",
+    "BADGE": "/icons/badge-96.png",
+    "SITE_URL": FRONTEND_URL,
+    # The notify-worker container runs `python manage.py notify_worker`, which
+    # sends what's queued every few seconds. No Celery or Redis needed.
+    "DISPATCH": "worker",
+    # Same login as the rest of the API: DRF SessionAuthentication (allauth's
+    # session cookie + CSRF header).
+    "AUTH": "drf",
+}
 
-# Celery -- background task queue. Redis is both the broker and result
-# backend; there's only one periodic job today (event reminders) so a
-# separate result store isn't worth running.
-CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
-CELERY_RESULT_BACKEND = CELERY_BROKER_URL
-CELERY_ACCEPT_CONTENT = ["json"]
-CELERY_TASK_SERIALIZER = "json"
-CELERY_RESULT_SERIALIZER = "json"
-CELERY_TIMEZONE = TIME_ZONE
 
 # Kept only so migration events.0003 (which seeded the original hour-based
 # ReminderRule rows before the minutes_before/kind rework) still replays
@@ -295,19 +304,10 @@ DEFAULT_RSVP_REMINDER_DAYS_BEFORE = env.list(
     "DEFAULT_RSVP_REMINDER_DAYS_BEFORE", default=["3"]
 )
 
+# How often the reminders container (`python manage.py run_reminders`) looks
+# for due event reminders and missing match results.
 REMINDER_CHECK_INTERVAL_MINUTES = env.int("REMINDER_CHECK_INTERVAL_MINUTES", default=5)
 
 # How long after a match's kickoff to nudge the coach/admin if no result has
 # been entered yet -- long enough that a normal match has plausibly finished.
 SCORE_ENTRY_REMINDER_MINUTES = env.int("SCORE_ENTRY_REMINDER_MINUTES", default=90)
-
-CELERY_BEAT_SCHEDULE = {
-    "send-event-reminders": {
-        "task": "events.tasks.send_due_reminders_task",
-        "schedule": REMINDER_CHECK_INTERVAL_MINUTES * 60,
-    },
-    "send-score-entry-reminders": {
-        "task": "events.tasks.send_score_entry_reminders_task",
-        "schedule": REMINDER_CHECK_INTERVAL_MINUTES * 60,
-    },
-}

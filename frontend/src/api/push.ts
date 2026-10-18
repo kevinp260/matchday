@@ -1,30 +1,55 @@
 import { call } from './client'
 
-const BASE = '/api'
+// Push notifications are handled by kvn-notify on the backend
+// (https://kevinp260.github.io/kvn-notify/reference/endpoints/). Same session
+// login and CSRF header as every other API call.
+const BASE = '/api/notify'
 
 export interface PushSubscriptionPayload {
   endpoint: string
   keys: { p256dh: string; auth: string }
-  user_agent?: string
 }
 
-export interface PushSubscriptionRecord {
-  id: string
-  endpoint: string
-  created_at: string
+export interface NotificationPreference {
+  type: string
+  description: string
+  required: boolean
+  channels: Record<string, boolean>
 }
 
 export function getVapidPublicKey(): Promise<{ public_key: string }> {
-  return call(`${BASE}/push/public-key/`)
+  return call(`${BASE}/vapid-key/`)
 }
 
-export function subscribePush(payload: PushSubscriptionPayload): Promise<PushSubscriptionRecord> {
-  return call(`${BASE}/push/subscribe/`, { method: 'POST', body: JSON.stringify(payload) })
+// The server names the device from the browser's user agent ("Chrome on Android").
+export function subscribePush(
+  payload: PushSubscriptionPayload,
+): Promise<{ id: number; created: boolean }> {
+  return call(`${BASE}/subscriptions/`, { method: 'POST', body: JSON.stringify(payload) })
 }
 
-export function unsubscribePush(endpoint: string): Promise<void> {
-  return call(`${BASE}/push/unsubscribe/`, {
-    method: 'POST',
+export function unsubscribePush(endpoint: string): Promise<null> {
+  return call(`${BASE}/subscriptions/`, {
+    method: 'DELETE',
     body: JSON.stringify({ endpoint }),
+  })
+}
+
+// Pushes "Notifications are working" to every device of the logged-in user.
+export function sendTestPush(): Promise<{ devices: number }> {
+  return call(`${BASE}/test/`, { method: 'POST' })
+}
+
+export function getNotificationPreferences(): Promise<{ results: NotificationPreference[] }> {
+  return call(`${BASE}/preferences/`)
+}
+
+export function setNotificationPreference(
+  type: string,
+  enabled: boolean,
+): Promise<{ results: NotificationPreference[] }> {
+  return call(`${BASE}/preferences/`, {
+    method: 'POST',
+    body: JSON.stringify({ type, channel: 'push', enabled }),
   })
 }

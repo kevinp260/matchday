@@ -1,5 +1,4 @@
 from django.core.cache import cache
-from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from users.models import User
@@ -18,7 +17,6 @@ def make_team(owner, name="Matchday FC"):
     return team
 
 
-@override_settings(VAPID_PRIVATE_KEY="")
 class TeamScopingTests(APITestCase):
     """The multi-tenancy core: nobody outside a team can see or touch it."""
 
@@ -86,7 +84,6 @@ class TeamScopingTests(APITestCase):
         self.assertNotEqual(response.json()["join_code"], old_code)
 
 
-@override_settings(VAPID_PRIVATE_KEY="")
 class MembershipPermissionTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
@@ -183,7 +180,6 @@ class MembershipPermissionTests(APITestCase):
         self.assertFalse(Team.objects.filter(pk=solo_team.pk).exists())
 
 
-@override_settings(VAPID_PRIVATE_KEY="")
 class JoinCodeTests(APITestCase):
     def setUp(self):
         # Throttle counters live in the cache and would otherwise leak

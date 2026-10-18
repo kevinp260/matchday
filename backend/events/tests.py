@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta, timezone as dt_timezone
-from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from kvn_notify.models import Notification
 from rest_framework.test import APITestCase
 
 from teams.models import Membership, Team
@@ -29,8 +29,7 @@ class EventReminderTimezoneTests(TestCase):
 
         self.assertEqual(format_event_time(kickoff_utc), "Fri 26 Jun, 22:00")
 
-    @patch("events.services.notify_users")
-    def test_due_reminder_body_uses_local_event_time(self, notify_users):
+    def test_due_reminder_body_uses_local_event_time(self):
         kickoff_utc = datetime(2026, 6, 26, 20, 0, tzinfo=dt_timezone.utc)
         event = Event.objects.create(
             team=self.team,
@@ -49,11 +48,16 @@ class EventReminderTimezoneTests(TestCase):
         sent_count = send_due_reminders(now=kickoff_utc - timedelta(minutes=30))
 
         self.assertEqual(sent_count, 1)
-        notify_users.assert_called_once()
-        self.assertEqual(notify_users.call_args.kwargs["body"], "Fri 26 Jun, 22:00")
+        notification = Notification.objects.get(user=self.user)
+        self.assertEqual(notification.type, "event.reminder")
+        self.assertEqual(notification.title, "Reminder: vs Late Kickoff FC in 1h")
+        self.assertEqual(notification.body, "Fri 26 Jun, 22:00")
+
+        # A later round does not repeat it.
+        self.assertEqual(send_due_reminders(now=kickoff_utc - timedelta(minutes=20)), 0)
+        self.assertEqual(Notification.objects.count(), 1)
 
 
-@override_settings(VAPID_PRIVATE_KEY="")
 class EventApiTests(APITestCase):
     @classmethod
     def setUpTestData(cls):

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getVapidPublicKey, subscribePush, unsubscribePush } from '../api/push'
+import { getVapidPublicKey, sendTestPush, subscribePush, unsubscribePush } from '../api/push'
 
 function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4)
@@ -71,7 +71,6 @@ export function usePushNotifications() {
       await subscribePush({
         endpoint: raw.endpoint as string,
         keys: { p256dh: raw.keys?.p256dh ?? '', auth: raw.keys?.auth ?? '' },
-        user_agent: navigator.userAgent,
       })
       setSubscribed(true)
     } catch (err) {
@@ -99,5 +98,35 @@ export function usePushNotifications() {
     }
   }, [])
 
-  return { status, permission, subscribed, loading, error, enable, disable }
+  const [testMessage, setTestMessage] = useState<string | null>(null)
+
+  const sendTest = useCallback(async () => {
+    setError(null)
+    setTestMessage(null)
+    setLoading(true)
+    try {
+      const { devices } = await sendTestPush()
+      setTestMessage(
+        devices === 1
+          ? 'Test sent. It should arrive in a few seconds.'
+          : `Test sent to your ${devices} devices. It should arrive in a few seconds.`,
+      )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send a test notification.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  return {
+    status,
+    permission,
+    subscribed,
+    loading,
+    error,
+    testMessage,
+    enable,
+    disable,
+    sendTest,
+  }
 }
