@@ -105,6 +105,25 @@ else:
 
 DATABASES = {"default": default_database}
 
+# Shared by every gunicorn worker and container, so allauth's login limits and
+# DRF's throttles count each attempt once instead of once per process (the
+# default in-memory cache is per process). The table is created by migration
+# users.0002; `manage.py createcachetable` recreates it if ever needed.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "matchday_cache",
+    }
+}
+
+# Requests reach Django through the host nginx, so REMOTE_ADDR is the proxy's
+# address and every visitor would share one rate-limit bucket. With one trusted
+# proxy, the client IP is the last X-Forwarded-For entry -- the one nginx adds
+# itself, which visitors can't forge. (The backend port is bound to 127.0.0.1,
+# so nothing else can reach it.) Without the header, REMOTE_ADDR is used.
+TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=1)
+ALLAUTH_TRUSTED_PROXY_COUNT = TRUSTED_PROXY_COUNT
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -216,6 +235,8 @@ REST_FRAMEWORK = {
     # public join-code resolver (everything else 401s), and the scoped rates
     # below slow join-code guessing to far below anything that could
     # enumerate the 31^6 code space.
+    # Same client-IP rule as allauth (see TRUSTED_PROXY_COUNT above).
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT,
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
     ],
