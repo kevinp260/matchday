@@ -1,4 +1,5 @@
 import { call, request } from './client'
+import { forgetThisBrowser } from './push'
 
 const BASE = '/api/auth/browser/v1'
 
@@ -97,6 +98,8 @@ export async function changePassword(
 }
 
 export async function logout(): Promise<void> {
+  // A failure here must not stop the logout itself.
+  await forgetThisBrowser().catch(() => undefined)
   await request(`${BASE}/auth/session`, { method: 'DELETE' })
 }
 
