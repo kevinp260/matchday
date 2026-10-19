@@ -53,3 +53,24 @@ export function setNotificationPreference(
     body: JSON.stringify({ type, channel: 'push', enabled }),
   })
 }
+
+// Stop this browser receiving pushes: the server forgets the device and the
+// browser drops its subscription. Run before logging out, while the session
+// still says whose device it is, so the next person on this browser does not
+// get the last one's notifications. Never waits long: no permission means
+// nothing was ever subscribed, and a missing service worker gives up after 3s.
+export async function forgetThisBrowser(): Promise<void> {
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) return
+  if (Notification.permission !== 'granted') return
+  const registration = await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+  ])
+  const subscription = await registration?.pushManager.getSubscription()
+  if (!subscription) return
+  try {
+    await unsubscribePush(subscription.endpoint)
+  } finally {
+    await subscription.unsubscribe()
+  }
+}
