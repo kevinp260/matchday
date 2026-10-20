@@ -300,6 +300,9 @@ KVN_NOTIFY = {
     # Same login as the rest of the API: DRF SessionAuthentication (allauth's
     # session cookie + CSRF header).
     "AUTH": "drf",
+    # kvn-notify 1.0 removes a user's devices when their password changes; keep
+    # them, as before the upgrade, so match reminders don't silently stop.
+    "REMOVE_DEVICES_ON_PASSWORD_CHANGE": False,
 }
 
 
